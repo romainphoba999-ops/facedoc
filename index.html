@@ -19,6 +19,10 @@ nav span.actif{color:#1877f2}
 .page{display:none}.page.ouverte{display:block}
 .post{border-top:1px solid #eee;padding:12px 0}
 small{color:#666}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;background:#eef3fb;color:#1877f2}
+.actions button.aime{background:#1877f2;color:#fff}
+.commentaire{background:#f0f2f5;border-radius:10px;padding:8px 12px;margin:6px 0}
 </style></head><body>
 <header><b>FACEDOC</b><br>Le monde connecté</header>
 <div id="page-accueil" class="page ouverte">
@@ -49,10 +53,13 @@ small{color:#666}
 const firebaseConfig={apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
+let moi=null;
 function ouvrir(n,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('ouverte'));document.getElementById('page-'+n).classList.add('ouverte');document.querySelectorAll('nav span').forEach(s=>s.classList.remove('actif'));el.classList.add('actif');window.scrollTo(0,0)}
 function login(){auth.signInWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
 function register(){auth.createUserWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
-auth.onAuthStateChanged(u=>{loginBox.style.display=u?"none":"block";app.style.display=u?"block":"none";monEmail.textContent=u?u.email:"Non connecté"});
-function publish(){if(!text.value.trim())return;db.collection("posts").add({text:text.value,email:auth.currentUser.email,date:firebase.firestore.FieldValue.serverTimestamp()});text.value=""}
-db.collection("posts").orderBy("date","desc").onSnapshot(s=>{posts.innerHTML="";s.forEach(d=>{let p=d.data();posts.innerHTML+='<div class="post"><b>'+p.email+'</b><p>'+p.text+'</p></div>'})});
+auth.onAuthStateChanged(u=>{moi=u;loginBox.style.display=u?"none":"block";app.style.display=u?"block":"none";monEmail.textContent=u?u.email:"Non connecté";charger()});
+function publish(){if(!text.value.trim())return;db.collection("posts").add({text:text.value,email:auth.currentUser.email,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()});text.value=""}
+function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let ref=db.collection("posts").doc(id);if(likes.includes(moi.email)){ref.update({likes:firebase.firestore.FieldValue.arrayRemove(moi.email)})}else{ref.update({likes:firebase.firestore.FieldValue.arrayUnion(moi.email)})}}
+function commenter(id){if(!moi){alert("Connecte-toi d'abord");return}let champ=document.getElementById("c-"+id);if(!champ.value.trim())return;db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({email:moi.email,text:champ.value})});champ.value=""}
+function charger(){db.collection("posts").orderBy("date","desc").onSnapshot(s=>{posts.innerHTML="";s.forEach(d=>{let p=d.data(),likes=p.likes||[],comments=p.comments||[];let aime=moi&&likes.includes(moi.email);let html='<div class="post"><b>'+p.email+'</b><p>'+p.text+'</p>';html+='<small>👍 '+likes.length+' · 💬 '+comments.length+' commentaire(s)</small>';html+='<div class="actions"><button class="'+(aime?'aime':'')+'" onclick=\'aimer("'+d.id+'",'+JSON.stringify(likes)+')\'>👍 J\'aime</button></div>';comments.forEach(c=>{html+='<div class="commentaire"><b>'+c.email+'</b><br>'+c.text+'</div>'});html+='<input id="c-'+d.id+'" placeholder="Écrire un commentaire..."><button onclick="commenter(\''+d.id+'\')">Commenter</button></div>';posts.innerHTML+=html})})}
 </script></body></html>
