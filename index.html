@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FACEDOC</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+body{font-family:Arial;margin:0;background:#f0f2f5;padding-bottom:80px}
+header{background:#1877f2;color:#fff;padding:16px}
+header b{font-size:28px}
+.card{background:#fff;margin:14px;padding:16px;border-radius:16px}
+.blue{background:linear-gradient(135deg,#1877f2,#42a5f5);color:#fff}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px}
+button{background:#1877f2;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:bold;margin:4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;padding:14px 0;box-shadow:0 -2px 10px #ccc}
+nav span{color:#666;font-weight:bold;cursor:pointer}
+nav span.actif{color:#1877f2}
+.page{display:none}.page.ouverte{display:block}
+.post{border-top:1px solid #eee;padding:12px 0}
+small{color:#666}
+</style></head><body>
+<header><b>FACEDOC</b><br>Le monde connecté</header>
+<div id="page-accueil" class="page ouverte">
+<div class="card blue"><h2>Bienvenue sur FACEDOC</h2><p>Connecter le monde entier, une publication à la fois.</p></div>
+<div class="card" id="loginBox"><h3>Connexion</h3>
+<input id="email" type="email" placeholder="E-mail">
+<input id="pass" type="password" placeholder="Mot de passe">
+<button onclick="login()">Se connecter</button>
+<button onclick="register()">Créer un compte</button><p id="msg"></p></div>
+<div class="card" id="app" style="display:none">
+<h3>Créer une publication</h3>
+<textarea id="text" placeholder="Quoi de neuf ?"></textarea>
+<button onclick="publish()">Publier</button></div>
+<div class="card"><h3>Publications</h3><div id="posts">Chargement...</div></div>
+</div>
+<div id="page-amis" class="page"><div class="card"><h3>👥 Amis</h3><p>Les membres de FACEDOC apparaîtront ici.</p></div></div>
+<div id="page-videos" class="page"><div class="card"><h3>🎬 Vidéos</h3><p>Les vidéos apparaîtront ici.</p></div></div>
+<div id="page-messages" class="page"><div class="card"><h3>💬 Messages</h3><p>Tes conversations apparaîtront ici.</p></div></div>
+<div id="page-profil" class="page"><div class="card"><h3>👤 Profil</h3><b>Romain Phoba</b><br><small>Fondateur · Administrateur principal</small><p id="monEmail"></p><button onclick="auth.signOut()">Déconnexion</button></div></div>
+<nav>
+<span class="actif" onclick="ouvrir('accueil',this)">Accueil</span>
+<span onclick="ouvrir('amis',this)">Amis</span>
+<span onclick="ouvrir('videos',this)">Vidéos</span>
+<span onclick="ouvrir('messages',this)">Messages</span>
+<span onclick="ouvrir('profil',this)">Profil</span>
+</nav>
+<script>
+const firebaseConfig={apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+function ouvrir(n,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('ouverte'));document.getElementById('page-'+n).classList.add('ouverte');document.querySelectorAll('nav span').forEach(s=>s.classList.remove('actif'));el.classList.add('actif');window.scrollTo(0,0)}
+function login(){auth.signInWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
+function register(){auth.createUserWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
+auth.onAuthStateChanged(u=>{loginBox.style.display=u?"none":"block";app.style.display=u?"block":"none";monEmail.textContent=u?u.email:"Non connecté"});
+function publish(){if(!text.value.trim())return;db.collection("posts").add({text:text.value,email:auth.currentUser.email,date:firebase.firestore.FieldValue.serverTimestamp()});text.value=""}
+db.collection("posts").orderBy("date","desc").onSnapshot(s=>{posts.innerHTML="";s.forEach(d=>{let p=d.data();posts.innerHTML+='<div class="post"><b>'+p.email+'</b><p>'+p.text+'</p></div>'})});
+</script></body></html>
