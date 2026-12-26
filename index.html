@@ -14,6 +14,43 @@ function ouvrir(n,el){var pages=document.querySelectorAll('.page');for(var i=0;i
 function ouvrirRegles(){ouvrir('regles',null)}
 function montrerInscription(){document.getElementById('formConnexion').style.display='none';document.getElementById('formInscription').style.display='block'}
 function montrerConnexion(){document.getElementById('formInscription').style.display='none';document.getElementById('formConnexion').style.display='block'}
+function erreurFr(e){if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password")return "❌ Mot de passe incorrect. Appuie sur Mot de passe oublié.";
+if(e.code==="auth/user-not-found")return "❌ Aucun compte avec cet e-mail. Appuie sur Créer un compte.";
+if(e.code==="auth/email-already-in-use")return "⚠️ Ce compte existe déjà. Appuie sur Se connecter.";
+if(e.code==="auth/network-request-failed")return "❌ Internet trop lent ou coupé. Réessaie.";
+return "❌ "+e.message}
+function demarrerFirebase(){
+if(typeof firebase==="undefined")return false;
+if(!firebase.apps.length){firebase.initializeApp({apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"})}
+window.auth=firebase.auth();window.db=firebase.firestore();return true}
+function login(){var m=document.getElementById('msg');m.style.color="#1877f2";m.textContent="⏳ Connexion en cours, attends...";
+if(!demarrerFirebase()){m.style.color="#d93025";m.textContent="⏳ Internet très lent : Firebase charge encore. Attends 1 minute sans fermer, puis réessaie.";return}
+auth.signInWithEmailAndPassword(document.getElementById('email').value.trim(),document.getElementById('pass').value)
+.then(function(){m.style.color="#42b883";m.textContent="✅ Connecté !";
+document.getElementById('loginBox').style.display='none';
+document.getElementById('apresConnexion').style.display='block';
+document.getElementById('basConnecte').style.display='block';window.scrollTo(0,0)})
+.catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
+function motDePasseOublie(){var m=document.getElementById('msg');
+if(!document.getElementById('email').value.trim()){m.textContent="⚠️ Écris d'abord ton e-mail";return}
+if(!demarrerFirebase()){m.textContent="⏳ Attends 1 minute, puis réessaie.";return}
+auth.sendPasswordResetEmail(document.getElementById('email').value.trim())
+.then(function(){m.style.color="#42b883";m.textContent="✅ E-mail envoyé ! Ouvre Gmail pour changer ton mot de passe."})
+.catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
+function register(){var m=document.getElementById('msg2');
+var prenom=document.getElementById('prenom').value.trim(),nom=document.getElementById('nom').value.trim();
+if(!prenom||!nom){m.textContent="⚠️ Écris ton Prénom et ton Nom";return}
+if(!document.getElementById('accepte').checked){m.textContent="⚠️ Coche la case : J'accepte les règles de FACEDOC";return}
+if(!demarrerFirebase()){m.textContent="⏳ Attends 1 minute, puis réessaie.";return}
+m.style.color="#1877f2";m.textContent="⏳ Création du compte...";
+var complet=prenom+" "+nom;
+auth.createUserWithEmailAndPassword(document.getElementById('email2').value.trim(),document.getElementById('pass2').value)
+.then(function(c){return c.user.updateProfile({displayName:complet}).then(function(){return db.collection("users").doc(c.user.uid).set({prenom:prenom,nom:nom,name:complet,reglesAcceptees:true})})})
+.then(function(){m.style.color="#42b883";m.textContent="✅ Compte créé !";
+document.getElementById('loginBox').style.display='none';
+document.getElementById('apresConnexion').style.display='block';
+document.getElementById('basConnecte').style.display='block';window.scrollTo(0,0)})
+.catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -143,37 +180,20 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <nav><span class="actif" onclick="ouvrir('accueil',this)">Accueil</span><span onclick="ouvrir('amis',this)">Amis</span><span onclick="ouvrir('videos',this)">Vidéos</span><span onclick="ouvrir('messages',this)">Messages</span><span onclick="ouvrir('profil',this)">Profil</span></nav>
 </div>
 
-<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'fr',includedLanguages:'fr,en,es,pt,de,it,nl,ar,sw,ln,ha,yo,ig,am,zu,xh,ru,zh-CN,ja,ko,hi,tr,pl,sv,fa,ur',layout:google.translate.TranslateElement.InlineLayout.SIMPLE},'google_translate_element')}</script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <script>
-let auth=null,db=null,moi=null,toutes=[],monNomComplet="";
+let moi=null,toutes=[],monNomComplet="";
 let boussoleOn=false,locOn=false,suiviLoc=null,maLat=null,maLon=null,mediaData="",mediaType="";
 const motsInterdits=["porno","pornographie","nudité","sexe gratuit","arnaque argent facile"];
 function texteInterdit(t){let s=(t||"").toLowerCase();return motsInterdits.some(m=>s.includes(m))}
 function ajouter(e){text.value+=e;text.focus()}
 function nomAffiche(p){if(p.author)return p.author;if(p.email==="romainphoba999@gmail.com")return "Romain Phoba";return "Membre FACEDOC"}
 function initiales(n){return n.split(" ").map(x=>x[0]).join("").substring(0,2).toUpperCase()}
-function pasPret(m){m.style.color="#d93025";m.textContent="⏳ Internet lent : attends que la page finisse de charger, puis réessaie.";return !auth}
-function erreurFr(e){if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password")return "❌ Mot de passe incorrect. Vérifie ton mot de passe, ou appuie sur Mot de passe oublié.";
-if(e.code==="auth/user-not-found")return "❌ Aucun compte avec cet e-mail. Appuie sur Créer un compte.";
-if(e.code==="auth/email-already-in-use")return "⚠️ Ce compte existe déjà. Appuie sur Se connecter.";
-if(e.code==="auth/network-request-failed")return "❌ Internet trop lent ou coupé. Réessaie.";
-return "❌ "+e.message}
-function login(){msg.style.color="#1877f2";msg.textContent="⏳ Connexion en cours, attends...";if(pasPret(msg))return;
-auth.signInWithEmailAndPassword(email.value.trim(),pass.value).then(()=>{msg.textContent="✅ Connecté !"}).catch(e=>{msg.style.color="#d93025";msg.textContent=erreurFr(e)})}
-function motDePasseOublie(){if(pasPret(msg))return;if(!email.value.trim()){msg.textContent="⚠️ Écris d'abord ton e-mail";return}
-auth.sendPasswordResetEmail(email.value.trim()).then(()=>{msg.style.color="#42b883";msg.textContent="✅ E-mail envoyé ! Ouvre Gmail pour changer ton mot de passe."}).catch(e=>{msg.textContent=erreurFr(e)})}
-function register(){if(pasPret(msg2))return;if(!prenom.value.trim()||!nom.value.trim()){msg2.textContent="⚠️ Écris ton Prénom et ton Nom";return}
-if(!accepte.checked){msg2.textContent="⚠️ Coche la case : J'accepte les règles de FACEDOC";return}
-msg2.style.color="#1877f2";msg2.textContent="⏳ Création du compte...";
-let complet=prenom.value.trim()+" "+nom.value.trim();
-auth.createUserWithEmailAndPassword(email2.value.trim(),pass2.value).then(c=>c.user.updateProfile({displayName:complet}).then(()=>db.collection("users").doc(c.user.uid).set({prenom:prenom.value.trim(),nom:nom.value.trim(),name:complet,reglesAcceptees:true}))).catch(e=>{msg2.style.color="#d93025";msg2.textContent=erreurFr(e)})}
-function deconnexion(){if(auth)auth.signOut()}
+function deconnexion(){if(window.auth)auth.signOut();location.reload()}
 function sauverNom(){if(!moi){alert("Connecte-toi d'abord");return}if(!monPrenom.value.trim()||!monNomFamille.value.trim()){alert("Écris Prénom et Nom");return}
 let complet=monPrenom.value.trim()+" "+monNomFamille.value.trim();
 moi.updateProfile({displayName:complet});db.collection("users").doc(moi.uid).set({prenom:monPrenom.value.trim(),nom:monNomFamille.value.trim(),name:complet},{merge:true});
 monNomComplet=complet;monNom.textContent=complet;monAvatar.textContent=initiales(complet);alert("✅ Nom enregistré : "+complet)}
-function chargerMembres(){if(!db)return;db.collection("users").onSnapshot(s=>{membres.innerHTML="";s.forEach(d=>{let u=d.data();membres.innerHTML+='<p><span class="avatar">'+initiales(u.name)+'</span><b>'+u.name+'</b></p>'});if(!s.size)membres.innerHTML="Aucun membre pour le moment."})}
+function chargerMembres(){if(!window.db)return;db.collection("users").onSnapshot(s=>{membres.innerHTML="";s.forEach(d=>{let u=d.data();membres.innerHTML+='<p><span class="avatar">'+initiales(u.name)+'</span><b>'+u.name+'</b></p>'});if(!s.size)membres.innerHTML="Aucun membre pour le moment."})}
 function formater(t){let s=(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 s=s.replace(/(https?:\/\/[^\s]+)/g,'<a class="lien" target="_blank" href="$1">$1</a>');
 s=s.replace(/#([\p{L}0-9_]+)/gu,'<a class="hashtag" onclick="filtrerHashtag(\'$1\')">#$1</a>');
@@ -181,7 +201,7 @@ s=s.replace(/@([\p{L}0-9_.]+)/gu,'<a class="hashtag">@$1</a>');return s}
 function filtrerHashtag(h){recherche.value="#"+h;afficher()}
 function choisirMedia(input,type){let f=input.files[0];if(!f)return;if(type==="video"&&f.size>700000){mediaMsg.textContent="⚠️ Vidéo trop lourde, moins de 5 secondes.";return}
 let r=new FileReader();r.onload=function(){if(type==="photo"){let img=new Image();img.onload=function(){let c=document.createElement('canvas');let ratio=Math.min(1,800/img.width);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);mediaData=c.toDataURL('image/jpeg',0.7);mediaType="photo";apercu.innerHTML='<img src="'+mediaData+'">';mediaMsg.textContent="📷 Photo prête !"};img.src=r.result}else{mediaData=r.result;mediaType="video";apercu.innerHTML='<video controls src="'+mediaData+'"></video>';mediaMsg.textContent="🎬 Vidéo prête !"}};r.readAsDataURL(f)}
-function publish(){if(!db)return;if(texteInterdit(text.value)){alert("🚫 Publication interdite par les règles de FACEDOC");return}
+function publish(){if(!window.db)return;if(texteInterdit(text.value)){alert("🚫 Publication interdite par les règles de FACEDOC");return}
 if(!text.value.trim()&&!mediaData)return;
 db.collection("posts").add({text:text.value,author:monNomComplet,email:auth.currentUser.email,media:mediaData,mediaType:mediaType,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{text.value="";mediaData="";mediaType="";apercu.innerHTML="";mediaMsg.textContent="✅ Publié !"}).catch(e=>alert(e.message))}
 function signaler(id){if(!moi){alert("Connecte-toi d'abord");return}db.collection("reports").add({postId:id,par:monNomComplet,date:firebase.firestore.FieldValue.serverTimestamp()});alert("🚩 Merci, publication signalée à Romain Phoba")}
@@ -191,8 +211,4 @@ function tourner(e){if(!boussoleOn)return;let cap=e.webkitCompassHeading||(e.alp
 function basculerBoussole(){if(boussoleOn){boussoleOn=false;window.removeEventListener('deviceorientationabsolute',tourner,true);window.removeEventListener('deviceorientation',tourner,true);btnBoussole.textContent="🧭 Boussole : 🔴 Désactivée";btnBoussole.classList.remove('on');boussole.classList.remove('actif');direction.textContent="Boussole désactivée";return}
 function activer(){boussoleOn=true;window.addEventListener('deviceorientationabsolute',tourner,true);window.addEventListener('deviceorientation',tourner,true);btnBoussole.textContent="🧭 Boussole : 🟢 Activée";btnBoussole.classList.add('on');boussole.classList.add('actif');direction.textContent="Tourne ton téléphone 📱"}
 if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")activer()})}else{activer()}}
-function basculerLoc(){if(locOn){locOn=false;if(suiviLoc!==null)navigator.geolocation.clearWatch(suiviLoc);suiviLoc=null;btnLoc.textContent="📍 Localisation : 🔴 Désactivée";btnLoc.classList.remove('on');position.textContent="Localisation désactivée";return}
-locOn=true;btnLoc.textContent="📍 Localisation : 🟢 Activée";btnLoc.classList.add('on');position.textContent="Recherche...";
-suiviLoc=navigator.geolocation.watchPosition(p=>{if(!locOn)return;maLat=p.coords.latitude.toFixed(5);maLon=p.coords.longitude.toFixed(5);position.innerHTML="📍 "+maLat+", "+maLon+'<br><a target="_blank" href="https://www.google.com/maps?q='+maLat+','+maLon+'">Ouvrir sur la carte</a>'},e=>{position.textContent="Autorise la localisation."})}
-function publierPosition(){if(!locOn||!maLat){alert("Active d'abord 📍 Localisation");return}text.value="📍 Je suis ici : https://www.google.com/maps?q="+maLat+","+maLon;publish()}
-function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let r=db.collection("posts").doc(id);if(likes.includes(moi.email)){r.update({likes:firebase.f
+function basculer
