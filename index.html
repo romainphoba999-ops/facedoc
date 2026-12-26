@@ -46,7 +46,7 @@ nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2
 .mediaBtn{display:inline-block;background:#e7f3ff;color:#1877f2;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
 footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}
 footer a{color:#1877f2;font-weight:bold;cursor:pointer}
-#msg,#msg2{font-weight:bold;color:#d93025}
+#msg,#msg2{font-weight:bold;color:#d93025;font-size:17px}
 #boussole{width:180px;height:180px;border:4px solid #1877f2;border-radius:50%;margin:16px auto;position:relative;background:#fff;color:#111;opacity:.35}
 #boussole.actif{opacity:1}#aiguille{position:absolute;left:50%;top:50%;font-size:70px;transform:translate(-50%,-50%)}
 .n{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:red;font-weight:bold}
@@ -67,10 +67,10 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <h3>Connexion</h3>
 <input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Mot de passe">
 <button class="plein" onclick="login()">Se connecter</button>
+<p id="msg"></p>
 <p><a class="hashtag" onclick="motDePasseOublie()">🔑 Mot de passe oublié ?</a></p>
 <hr><p>Tu n'as pas encore de compte ?</p>
 <button class="plein vert" onclick="montrerInscription()">Créer un compte</button>
-<p id="msg"></p>
 </div>
 
 <div id="formInscription" style="display:none">
@@ -80,9 +80,9 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <p><button type="button" class="plein" onclick="document.getElementById('page-accueil').style.display='none';document.getElementById('page-regles').style.display='block';window.scrollTo(0,0)">🔒 Lire la Politique de confidentialité et les règles</button></p>
 <p><input type="checkbox" id="accepte"> J'accepte les règles de FACEDOC. Je ne publierai aucune image ni publication malsaine.</p>
 <button class="plein vert" onclick="register()">Créer mon compte</button>
+<p id="msg2"></p>
 <hr><p>Tu as déjà un compte ?</p>
 <button class="plein" onclick="montrerConnexion()">Se connecter</button>
-<p id="msg2"></p>
 </div>
 </div>
 
@@ -159,7 +159,7 @@ if(e.code==="auth/user-not-found")return "❌ Aucun compte avec cet e-mail. Appu
 if(e.code==="auth/email-already-in-use")return "⚠️ Ce compte existe déjà. Appuie sur Se connecter.";
 if(e.code==="auth/network-request-failed")return "❌ Internet trop lent ou coupé. Réessaie.";
 return "❌ "+e.message}
-function login(){if(pasPret(msg))return;msg.style.color="#1877f2";msg.textContent="⏳ Connexion en cours, attends...";
+function login(){msg.style.color="#1877f2";msg.textContent="⏳ Connexion en cours, attends...";if(pasPret(msg))return;
 auth.signInWithEmailAndPassword(email.value.trim(),pass.value).then(()=>{msg.textContent="✅ Connecté !"}).catch(e=>{msg.style.color="#d93025";msg.textContent=erreurFr(e)})}
 function motDePasseOublie(){if(pasPret(msg))return;if(!email.value.trim()){msg.textContent="⚠️ Écris d'abord ton e-mail";return}
 auth.sendPasswordResetEmail(email.value.trim()).then(()=>{msg.style.color="#42b883";msg.textContent="✅ E-mail envoyé ! Ouvre Gmail pour changer ton mot de passe."}).catch(e=>{msg.textContent=erreurFr(e)})}
@@ -195,4 +195,4 @@ function basculerLoc(){if(locOn){locOn=false;if(suiviLoc!==null)navigator.geoloc
 locOn=true;btnLoc.textContent="📍 Localisation : 🟢 Activée";btnLoc.classList.add('on');position.textContent="Recherche...";
 suiviLoc=navigator.geolocation.watchPosition(p=>{if(!locOn)return;maLat=p.coords.latitude.toFixed(5);maLon=p.coords.longitude.toFixed(5);position.innerHTML="📍 "+maLat+", "+maLon+'<br><a target="_blank" href="https://www.google.com/maps?q='+maLat+','+maLon+'">Ouvrir sur la carte</a>'},e=>{position.textContent="Autorise la localisation."})}
 function publierPosition(){if(!locOn||!maLat){alert("Active d'abord 📍 Localisation");return}text.value="📍 Je suis ici : https://www.google.com/maps?q="+maLat+","+maLon;publish()}
-function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let r=db.collection("posts").doc(id);if(likes.includes(moi.email)){r.update({likes:firebase.firestore.FieldV
+function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let r=db.collection("posts").doc(id);if(likes.includes(moi.email)){r.update({likes:firebase.f
