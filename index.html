@@ -2,15 +2,13 @@
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FACEDOC - Le monde connecté</title>
-<meta name="description" content="FACEDOC, le réseau social de Romain Phoba. Connecter le monde entier, une publication à la fois. Publications, photos, vidéos, amis et messages.">
-<meta name="keywords" content="FACEDOC, Romain Phoba, réseau social, Congo, Kinshasa, publications, photos, vidéos">
+<meta name="description" content="FACEDOC, le réseau social de Romain Phoba. Connecter le monde entier, une publication à la fois.">
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="FACEDOC - Le monde connecté">
 <meta property="og:description" content="Connecter le monde entier, une publication à la fois. Rejoins FACEDOC !">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://romainphoba999-ops.github.io/facedoc/">
 <meta property="og:site_name" content="FACEDOC">
-<meta name="twitter:card" content="summary">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -29,6 +27,8 @@ nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2
 .page{display:none}.page.ouverte{display:block}
 .post{border-top:1px solid #ddd;padding:12px 0;white-space:pre-wrap;word-break:break-word}small{color:#888}
 .post img,.post video,#apercu img,#apercu video{width:100%;border-radius:12px;margin:8px 0}
+.hashtag{color:#1877f2;font-weight:bold;text-decoration:none;cursor:pointer}
+.lien{color:#1877f2;text-decoration:underline;word-break:break-all}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{flex:1;background:#eef3fb;color:#1877f2;padding:10px 4px;min-width:100px}
 .actions button.aime{background:#1877f2;color:#fff}
 .commentaire{background:#f0f2f5;color:#111;border-radius:10px;padding:8px 12px;margin:6px 0}
@@ -51,15 +51,13 @@ nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2
 <div class="card" id="loginBox"><h3>Connexion</h3>
 <input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Mot de passe">
 <button onclick="login()">Se connecter</button><button onclick="register()">Créer un compte</button><p id="msg"></p></div>
-
 <div class="card" id="app" style="display:none"><h3>Créer une publication</h3>
-<textarea id="text" rows="5" placeholder="Quoi de neuf ?"></textarea>
+<textarea id="text" rows="5" placeholder="Quoi de neuf ? Ajoute #FACEDOC"></textarea>
 <div><button class="emoji" onclick="ajouter('😀')">😀</button><button class="emoji" onclick="ajouter('❤️')">❤️</button><button class="emoji" onclick="ajouter('🙏')">🙏</button><button class="emoji" onclick="ajouter('🔥')">🔥</button><button class="emoji" onclick="ajouter('😂')">😂</button><button class="emoji" onclick="ajouter('👍')">👍</button></div>
-<label class="mediaBtn">📷 Photo<input id="fichierPhoto" type="file" accept="image/*" hidden onchange="choisirMedia(this,'photo')"></label>
-<label class="mediaBtn">🎬 Vidéo<input id="fichierVideo" type="file" accept="video/*" hidden onchange="choisirMedia(this,'video')"></label>
+<label class="mediaBtn">📷 Photo<input type="file" accept="image/*" hidden onchange="choisirMedia(this,'photo')"></label>
+<label class="mediaBtn">🎬 Vidéo<input type="file" accept="video/*" hidden onchange="choisirMedia(this,'video')"></label>
 <div id="apercu"></div><p id="mediaMsg"></p>
-<button onclick="publish()">Publier</button>
-<button onclick="publierPosition()">📍 Publier ma position</button></div>
+<button onclick="publish()">Publier</button><button onclick="publierPosition()">📍 Publier ma position</button></div>
 
 <div class="card"><h3>🧭 Boussole et localisation</h3>
 <button id="btnBoussole" class="interrupteur" onclick="basculerBoussole()">🧭 Boussole : 🔴 Désactivée</button>
@@ -67,10 +65,12 @@ nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2
 <div id="boussole"><span class="n">N</span><span class="s">S</span><span class="e">E</span><span class="o">O</span><div id="aiguille">⬆️</div></div>
 <p id="direction" style="text-align:center;font-weight:bold">Boussole désactivée</p><p id="position">Localisation désactivée</p></div>
 
-<div class="card"><h3>Publications</h3><div id="posts">Chargement...</div></div>
+<div class="card"><h3>Publications</h3>
+<input id="recherche" placeholder="🔍 Rechercher #hashtag ou mot..." oninput="afficher()">
+<p id="filtreInfo"></p><div id="posts">Chargement...</div></div>
 </div>
 <div id="page-amis" class="page"><div class="card"><h3>👥 Amis</h3><p>Les membres de FACEDOC apparaîtront ici.</p></div></div>
-<div id="page-videos" class="page"><div class="card"><h3>🎬 Vidéos</h3><p>Publie une vidéo depuis l'Accueil, elle apparaîtra dans les publications.</p></div></div>
+<div id="page-videos" class="page"><div class="card"><h3>🎬 Vidéos</h3><p>Publie une vidéo depuis l'Accueil.</p></div></div>
 <div id="page-messages" class="page"><div class="card"><h3>💬 Messages</h3><p>Tes conversations apparaîtront ici.</p></div></div>
 <div id="page-profil" class="page"><div class="card"><h3>👤 Profil</h3><b>Romain Phoba</b><br><small>Fondateur · Administrateur principal</small><p id="monEmail"></p><button onclick="auth.signOut()">Déconnexion</button></div></div>
 <nav><span class="actif" onclick="ouvrir('accueil',this)">Accueil</span><span onclick="ouvrir('amis',this)">Amis</span><span onclick="ouvrir('videos',this)">Vidéos</span><span onclick="ouvrir('messages',this)">Messages</span><span onclick="ouvrir('profil',this)">Profil</span></nav>
@@ -80,20 +80,20 @@ nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2
 <script>
 const firebaseConfig={apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();let moi=null;
-let boussoleOn=false,locOn=false,suiviLoc=null,maLat=null,maLon=null;
-let mediaData="",mediaType="";
+const auth=firebase.auth(),db=firebase.firestore();let moi=null,toutes=[];
+let boussoleOn=false,locOn=false,suiviLoc=null,maLat=null,maLon=null,mediaData="",mediaType="";
 function ouvrir(n,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('ouverte'));document.getElementById('page-'+n).classList.add('ouverte');document.querySelectorAll('nav span').forEach(s=>s.classList.remove('actif'));el.classList.add('actif');window.scrollTo(0,0)}
 function ajouter(e){text.value+=e;text.focus()}
 function login(){auth.signInWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
 function register(){auth.createUserWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
 auth.onAuthStateChanged(u=>{moi=u;loginBox.style.display=u?"none":"block";app.style.display=u?"block":"none";monEmail.textContent=u?u.email:"Non connecté";charger()});
-function choisirMedia(input,type){let f=input.files[0];if(!f)return;
-if(type==="video"&&f.size>700000){mediaMsg.textContent="⚠️ Vidéo trop lourde. Choisis une vidéo très courte, moins de 5 secondes.";return}
-let lecteur=new FileReader();
-lecteur.onload=function(){if(type==="photo"){let img=new Image();img.onload=function(){let c=document.createElement('canvas');let ratio=Math.min(1,800/img.width);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);mediaData=c.toDataURL('image/jpeg',0.7);mediaType="photo";apercu.innerHTML='<img src="'+mediaData+'">';mediaMsg.textContent="📷 Photo prête !"};img.src=lecteur.result}
-else{mediaData=lecteur.result;mediaType="video";apercu.innerHTML='<video controls src="'+mediaData+'"></video>';mediaMsg.textContent="🎬 Vidéo prête !"}};
-lecteur.readAsDataURL(f)}
+function formater(t){let s=(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+s=s.replace(/(https?:\/\/[^\s]+)/g,'<a class="lien" target="_blank" href="$1">$1</a>');
+s=s.replace(/#([\p{L}0-9_]+)/gu,'<a class="hashtag" onclick="filtrerHashtag(\'$1\')">#$1</a>');
+s=s.replace(/@([\p{L}0-9_.]+)/gu,'<a class="hashtag">@$1</a>');return s}
+function filtrerHashtag(h){recherche.value="#"+h;afficher();window.scrollTo(0,document.body.scrollHeight)}
+function choisirMedia(input,type){let f=input.files[0];if(!f)return;if(type==="video"&&f.size>700000){mediaMsg.textContent="⚠️ Vidéo trop lourde, moins de 5 secondes.";return}
+let r=new FileReader();r.onload=function(){if(type==="photo"){let img=new Image();img.onload=function(){let c=document.createElement('canvas');let ratio=Math.min(1,800/img.width);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);mediaData=c.toDataURL('image/jpeg',0.7);mediaType="photo";apercu.innerHTML='<img src="'+mediaData+'">';mediaMsg.textContent="📷 Photo prête !"};img.src=r.result}else{mediaData=r.result;mediaType="video";apercu.innerHTML='<video controls src="'+mediaData+'"></video>';mediaMsg.textContent="🎬 Vidéo prête !"}};r.readAsDataURL(f)}
 function publish(){if(!text.value.trim()&&!mediaData)return;db.collection("posts").add({text:text.value,email:auth.currentUser.email,media:mediaData,mediaType:mediaType,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{text.value="";mediaData="";mediaType="";apercu.innerHTML="";mediaMsg.textContent="✅ Publié !"}).catch(e=>alert(e.message))}
 function partagerFacebook(){window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent("https://romainphoba999-ops.github.io/facedoc/"),"_blank")}
 function tourner(e){if(!boussoleOn)return;let cap=e.webkitCompassHeading||(e.alpha!==null?360-e.alpha:null);if(cap===null)return;aiguille.style.transform="translate(-50%,-50%) rotate("+(-cap)+"deg)";let d=["Nord","Nord-Est","Est","Sud-Est","Sud","Sud-Ouest","Ouest","Nord-Ouest"];direction.textContent="🧭 "+Math.round(cap)+"° · "+d[Math.round(cap/45)%8]}
@@ -101,11 +101,19 @@ function basculerBoussole(){if(boussoleOn){boussoleOn=false;window.removeEventLi
 function activer(){boussoleOn=true;window.addEventListener('deviceorientationabsolute',tourner,true);window.addEventListener('deviceorientation',tourner,true);btnBoussole.textContent="🧭 Boussole : 🟢 Activée";btnBoussole.classList.add('on');boussole.classList.add('actif');direction.textContent="Tourne ton téléphone 📱"}
 if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")activer()})}else{activer()}}
 function basculerLoc(){if(locOn){locOn=false;if(suiviLoc!==null)navigator.geolocation.clearWatch(suiviLoc);suiviLoc=null;btnLoc.textContent="📍 Localisation : 🔴 Désactivée";btnLoc.classList.remove('on');position.textContent="Localisation désactivée";return}
-locOn=true;btnLoc.textContent="📍 Localisation : 🟢 Activée";btnLoc.classList.add('on');position.textContent="Recherche de ta position...";
-suiviLoc=navigator.geolocation.watchPosition(p=>{if(!locOn)return;maLat=p.coords.latitude.toFixed(5);maLon=p.coords.longitude.toFixed(5);position.innerHTML="📍 Latitude : "+maLat+"<br>Longitude : "+maLon+'<br><a target="_blank" href="https://www.google.com/maps?q='+maLat+','+maLon+'">Ouvrir sur la carte</a>'},e=>{position.textContent="Autorise la localisation."})}
+locOn=true;btnLoc.textContent="📍 Localisation : 🟢 Activée";btnLoc.classList.add('on');position.textContent="Recherche...";
+suiviLoc=navigator.geolocation.watchPosition(p=>{if(!locOn)return;maLat=p.coords.latitude.toFixed(5);maLon=p.coords.longitude.toFixed(5);position.innerHTML="📍 "+maLat+", "+maLon+'<br><a target="_blank" href="https://www.google.com/maps?q='+maLat+','+maLon+'">Ouvrir sur la carte</a>'},e=>{position.textContent="Autorise la localisation."})}
 function publierPosition(){if(!locOn||!maLat){alert("Active d'abord 📍 Localisation");return}text.value="📍 Je suis ici : https://www.google.com/maps?q="+maLat+","+maLon;publish()}
 function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let r=db.collection("posts").doc(id);if(likes.includes(moi.email)){r.update({likes:firebase.firestore.FieldValue.arrayRemove(moi.email)})}else{r.update({likes:firebase.firestore.FieldValue.arrayUnion(moi.email)})}}
 function commenter(id){if(!moi){alert("Connecte-toi d'abord");return}let c=document.getElementById("c-"+id);if(!c.value.trim())return;db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({email:moi.email,text:c.value})});c.value=""}
 function partager(){if(navigator.share){navigator.share({title:"FACEDOC",text:"Rejoins FACEDOC !",url:location.href})}else{navigator.clipboard.writeText(location.href);alert("Lien copié !")}}
-function charger(){db.collection("posts").orderBy("date","desc").onSnapshot(s=>{posts.innerHTML="";s.forEach(d=>{let p=d.data(),likes=p.likes||[],comments=p.comments||[];let aime=moi&&likes.includes(moi.email);let h='<div class="post"><b>'+p.email+'</b><p>'+(p.text||"")+'</p>';if(p.media&&p.mediaType==="photo")h+='<img src="'+p.media+'">';if(p.media&&p.mediaType==="video")h+='<video controls src="'+p.media+'"></video>';h+='<small>👍 '+likes.length+' · 💬 '+comments.length+' commentaire(s)</small>';h+='<div class="actions"><button class="'+(aime?'aime':'')+'" onclick=\'aimer("'+d.id+'",'+JSON.stringify(likes)+')\'>👍 J\'aime</button><button onclick="partager()">🔗 Partager</button><button onclick="partagerFacebook()">🔵 Facebook</button></div>';comments.forEach(c=>{h+='<div class="commentaire"><b>'+c.email+'</b><br>'+c.text+'</div>'});h+='<input id="c-'+d.id+'" placeholder="Écrire un commentaire..."><button onclick="commenter(\''+d.id+'\')">Commenter</button></div>';posts.innerHTML+=h})})}
+function charger(){db.collection("posts").orderBy("date","desc").onSnapshot(s=>{toutes=[];s.forEach(d=>{toutes.push({id:d.id,...d.data()})});afficher()})}
+function afficher(){let q=(recherche.value||"").toLowerCase();filtreInfo.innerHTML=q?'Résultats pour <b class="hashtag">'+q+'</b> · <a class="hashtag" onclick="recherche.value=\'\';afficher()">Tout afficher</a>':"";
+posts.innerHTML="";toutes.filter(p=>!q||(p.text||"").toLowerCase().includes(q)).forEach(p=>{let likes=p.likes||[],comments=p.comments||[];let aime=moi&&likes.includes(moi.email);
+let h='<div class="post"><b>'+p.email+'</b><p>'+formater(p.text)+'</p>';
+if(p.media&&p.mediaType==="photo")h+='<img src="'+p.media+'">';if(p.media&&p.mediaType==="video")h+='<video controls src="'+p.media+'"></video>';
+h+='<small>👍 '+likes.length+' · 💬 '+comments.length+' commentaire(s)</small>';
+h+='<div class="actions"><button class="'+(aime?'aime':'')+'" onclick=\'aimer("'+p.id+'",'+JSON.stringify(likes)+')\'>👍 J\'aime</button><button onclick="partager()">🔗 Partager</button><button onclick="partagerFacebook()">🔵 Facebook</button></div>';
+comments.forEach(c=>{h+='<div class="commentaire"><b>'+c.email+'</b><br>'+formater(c.text)+'</div>'});
+h+='<input id="c-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="commenter(\''+p.id+'\')">Commenter</button></div>';posts.innerHTML+=h})}
 </script></body></html>
