@@ -10,6 +10,7 @@
 <meta property="og:url" content="https://romainphoba999-ops.github.io/facedoc/">
 <meta property="og:site_name" content="FACEDOC">
 <script>
+window.moiConnecte=null;window.monNomComplet="";
 function ouvrir(n,el){var pages=document.querySelectorAll('.page');for(var i=0;i<pages.length;i++){pages[i].classList.remove('ouverte');pages[i].style.display='none'}var p=document.getElementById('page-'+n);p.classList.add('ouverte');p.style.display='block';var liens=document.querySelectorAll('nav span');for(var j=0;j<liens.length;j++){liens[j].classList.remove('actif')}if(el){el.classList.add('actif')}window.scrollTo(0,0)}
 function ouvrirRegles(){ouvrir('regles',null)}
 function montrerInscription(){document.getElementById('formConnexion').style.display='none';document.getElementById('formInscription').style.display='block'}
@@ -23,13 +24,20 @@ function demarrerFirebase(){
 if(typeof firebase==="undefined")return false;
 if(!firebase.apps.length){firebase.initializeApp({apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"})}
 window.auth=firebase.auth();window.db=firebase.firestore();return true}
+function entrer(u){
+window.moiConnecte=u;
+window.monNomComplet=u.displayName||(u.email==="romainphoba999@gmail.com"?"Romain Phoba":"Membre FACEDOC");
+document.getElementById('loginBox').style.display='none';
+document.getElementById('apresConnexion').style.display='block';
+document.getElementById('basConnecte').style.display='block';
+document.getElementById('monNom').textContent=window.monNomComplet;
+document.getElementById('monAvatar').textContent=window.monNomComplet.split(" ").map(function(x){return x[0]}).join("").substring(0,2).toUpperCase();
+if(window.chargerTout)window.chargerTout();
+window.scrollTo(0,0)}
 function login(){var m=document.getElementById('msg');m.style.color="#1877f2";m.textContent="⏳ Connexion en cours, attends...";
 if(!demarrerFirebase()){m.style.color="#d93025";m.textContent="⏳ Internet très lent : Firebase charge encore. Attends 1 minute sans fermer, puis réessaie.";return}
 auth.signInWithEmailAndPassword(document.getElementById('email').value.trim(),document.getElementById('pass').value)
-.then(function(){m.style.color="#42b883";m.textContent="✅ Connecté !";
-document.getElementById('loginBox').style.display='none';
-document.getElementById('apresConnexion').style.display='block';
-document.getElementById('basConnecte').style.display='block';window.scrollTo(0,0)})
+.then(function(c){m.style.color="#42b883";m.textContent="✅ Connecté !";entrer(c.user)})
 .catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
 function motDePasseOublie(){var m=document.getElementById('msg');
 if(!document.getElementById('email').value.trim()){m.textContent="⚠️ Écris d'abord ton e-mail";return}
@@ -45,11 +53,8 @@ if(!demarrerFirebase()){m.textContent="⏳ Attends 1 minute, puis réessaie.";re
 m.style.color="#1877f2";m.textContent="⏳ Création du compte...";
 var complet=prenom+" "+nom;
 auth.createUserWithEmailAndPassword(document.getElementById('email2').value.trim(),document.getElementById('pass2').value)
-.then(function(c){return c.user.updateProfile({displayName:complet}).then(function(){return db.collection("users").doc(c.user.uid).set({prenom:prenom,nom:nom,name:complet,reglesAcceptees:true})})})
-.then(function(){m.style.color="#42b883";m.textContent="✅ Compte créé !";
-document.getElementById('loginBox').style.display='none';
-document.getElementById('apresConnexion').style.display='block';
-document.getElementById('basConnecte').style.display='block';window.scrollTo(0,0)})
+.then(function(c){window.moiConnecte=c.user;return c.user.updateProfile({displayName:complet}).then(function(){return db.collection("users").doc(c.user.uid).set({prenom:prenom,nom:nom,name:complet,reglesAcceptees:true})})})
+.then(function(){m.style.color="#42b883";m.textContent="✅ Compte créé !";window.monNomComplet=complet;entrer(window.moiConnecte)})
 .catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -83,7 +88,7 @@ nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2
 .mediaBtn{display:inline-block;background:#e7f3ff;color:#1877f2;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
 footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}
 footer a{color:#1877f2;font-weight:bold;cursor:pointer}
-#msg,#msg2{font-weight:bold;color:#d93025;font-size:17px}
+#msg,#msg2,#mediaMsg{font-weight:bold;color:#d93025;font-size:17px}
 #boussole{width:180px;height:180px;border:4px solid #1877f2;border-radius:50%;margin:16px auto;position:relative;background:#fff;color:#111;opacity:.35}
 #boussole.actif{opacity:1}#aiguille{position:absolute;left:50%;top:50%;font-size:70px;transform:translate(-50%,-50%)}
 .n{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:red;font-weight:bold}
@@ -169,7 +174,7 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <div id="page-profil" class="page"><div class="card"><h3>👤 Profil</h3>
 <p><span class="avatar" id="monAvatar">?</span><b id="monNom">Non connecté</b></p>
 <div class="deux"><input id="monPrenom" placeholder="Prénom"><input id="monNomFamille" placeholder="Nom"></div>
-<button onclick="sauverNom()">💾 Enregistrer mon nom</button><br>
+<button onclick="sauverNom()">💾 Enregistrer mon nom</button><p id="profilMsg"></p>
 <button onclick="deconnexion()">Déconnexion</button></div></div>
 
 <div id="basConnecte" style="display:none">
@@ -181,18 +186,23 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 </div>
 
 <script>
-let moi=null,toutes=[],monNomComplet="";
+let toutes=[];
 let boussoleOn=false,locOn=false,suiviLoc=null,maLat=null,maLon=null,mediaData="",mediaType="";
 const motsInterdits=["porno","pornographie","nudité","sexe gratuit","arnaque argent facile"];
+function utilisateur(){return window.moiConnecte}
 function texteInterdit(t){let s=(t||"").toLowerCase();return motsInterdits.some(m=>s.includes(m))}
 function ajouter(e){text.value+=e;text.focus()}
 function nomAffiche(p){if(p.author)return p.author;if(p.email==="romainphoba999@gmail.com")return "Romain Phoba";return "Membre FACEDOC"}
 function initiales(n){return n.split(" ").map(x=>x[0]).join("").substring(0,2).toUpperCase()}
-function deconnexion(){if(window.auth)auth.signOut();location.reload()}
-function sauverNom(){if(!moi){alert("Connecte-toi d'abord");return}if(!monPrenom.value.trim()||!monNomFamille.value.trim()){alert("Écris Prénom et Nom");return}
+function deconnexion(){if(window.auth)auth.signOut();window.moiConnecte=null;location.reload()}
+function sauverNom(){let u=utilisateur();if(!u){profilMsg.textContent="⚠️ Connecte-toi d'abord";return}
+if(!monPrenom.value.trim()||!monNomFamille.value.trim()){profilMsg.textContent="⚠️ Écris Prénom et Nom";return}
 let complet=monPrenom.value.trim()+" "+monNomFamille.value.trim();
-moi.updateProfile({displayName:complet});db.collection("users").doc(moi.uid).set({prenom:monPrenom.value.trim(),nom:monNomFamille.value.trim(),name:complet},{merge:true});
-monNomComplet=complet;monNom.textContent=complet;monAvatar.textContent=initiales(complet);alert("✅ Nom enregistré : "+complet)}
+u.updateProfile({displayName:complet});
+db.collection("users").doc(u.uid).set({prenom:monPrenom.value.trim(),nom:monNomFamille.value.trim(),name:complet},{merge:true})
+.then(()=>{profilMsg.style.color="#42b883";profilMsg.textContent="✅ Nom enregistré : "+complet})
+.catch(e=>{profilMsg.textContent="❌ "+e.message});
+window.monNomComplet=complet;monNom.textContent=complet;monAvatar.textContent=initiales(complet)}
 function chargerMembres(){if(!window.db)return;db.collection("users").onSnapshot(s=>{membres.innerHTML="";s.forEach(d=>{let u=d.data();membres.innerHTML+='<p><span class="avatar">'+initiales(u.name)+'</span><b>'+u.name+'</b></p>'});if(!s.size)membres.innerHTML="Aucun membre pour le moment."})}
 function formater(t){let s=(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 s=s.replace(/(https?:\/\/[^\s]+)/g,'<a class="lien" target="_blank" href="$1">$1</a>');
@@ -200,15 +210,17 @@ s=s.replace(/#([\p{L}0-9_]+)/gu,'<a class="hashtag" onclick="filtrerHashtag(\'$1
 s=s.replace(/@([\p{L}0-9_.]+)/gu,'<a class="hashtag">@$1</a>');return s}
 function filtrerHashtag(h){recherche.value="#"+h;afficher()}
 function choisirMedia(input,type){let f=input.files[0];if(!f)return;if(type==="video"&&f.size>700000){mediaMsg.textContent="⚠️ Vidéo trop lourde, moins de 5 secondes.";return}
-let r=new FileReader();r.onload=function(){if(type==="photo"){let img=new Image();img.onload=function(){let c=document.createElement('canvas');let ratio=Math.min(1,800/img.width);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);mediaData=c.toDataURL('image/jpeg',0.7);mediaType="photo";apercu.innerHTML='<img src="'+mediaData+'">';mediaMsg.textContent="📷 Photo prête !"};img.src=r.result}else{mediaData=r.result;mediaType="video";apercu.innerHTML='<video controls src="'+mediaData+'"></video>';mediaMsg.textContent="🎬 Vidéo prête !"}};r.readAsDataURL(f)}
-function publish(){if(!window.db)return;if(texteInterdit(text.value)){alert("🚫 Publication interdite par les règles de FACEDOC");return}
-if(!text.value.trim()&&!mediaData)return;
-db.collection("posts").add({text:text.value,author:monNomComplet,email:auth.currentUser.email,media:mediaData,mediaType:mediaType,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{text.value="";mediaData="";mediaType="";apercu.innerHTML="";mediaMsg.textContent="✅ Publié !"}).catch(e=>alert(e.message))}
-function signaler(id){if(!moi){alert("Connecte-toi d'abord");return}db.collection("reports").add({postId:id,par:monNomComplet,date:firebase.firestore.FieldValue.serverTimestamp()});alert("🚩 Merci, publication signalée à Romain Phoba")}
-function supprimer(id){if(confirm("Supprimer cette publication ?"))db.collection("posts").doc(id).delete()}
+let r=new FileReader();r.onload=function(){if(type==="photo"){let img=new Image();img.onload=function(){let c=document.createElement('canvas');let ratio=Math.min(1,800/img.width);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);mediaData=c.toDataURL('image/jpeg',0.7);mediaType="photo";apercu.innerHTML='<img src="'+mediaData+'">';mediaMsg.style.color="#42b883";mediaMsg.textContent="📷 Photo prête ! Appuie sur Publier."};img.src=r.result}else{mediaData=r.result;mediaType="video";apercu.innerHTML='<video controls src="'+mediaData+'"></video>';mediaMsg.style.color="#42b883";mediaMsg.textContent="🎬 Vidéo prête ! Appuie sur Publier."}};r.readAsDataURL(f)}
+function publish(){let u=utilisateur();
+if(!u){mediaMsg.textContent="⚠️ Connecte-toi d'abord";return}
+if(!window.db){mediaMsg.textContent="⏳ Attends 1 minute, puis réessaie.";return}
+if(texteInterdit(text.value)){mediaMsg.textContent="🚫 Publication interdite par les règles de FACEDOC";return}
+if(!text.value.trim()&&!mediaData){mediaMsg.textContent="⚠️ Écris quelque chose, ou choisis une photo, puis appuie sur Publier.";return}
+mediaMsg.style.color="#1877f2";mediaMsg.textContent="⏳ Publication en cours, attends...";
+db.collection("posts").add({text:text.value,author:window.monNomComplet||"Membre FACEDOC",email:u.email,media:mediaData,mediaType:mediaType,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()})
+.then(()=>{text.value="";mediaData="";mediaType="";apercu.innerHTML="";mediaMsg.style.color="#42b883";mediaMsg.textContent="✅ Publié ! Descends pour voir ta publication."})
+.catch(e=>{mediaMsg.style.color="#d93025";mediaMsg.textContent="❌ "+e.message})}
+function signaler(id){let u=utilisateur();if(!u)return;db.collection("reports").add({postId:id,par:window.monNomComplet,date:firebase.firestore.FieldValue.serverTimestamp()});mediaMsg.textContent="🚩 Publication signalée à Romain Phoba"}
+function supprimer(id){db.collection("posts").doc(id).delete()}
 function partagerFacebook(){window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent("https://romainphoba999-ops.github.io/facedoc/"),"_blank")}
-function tourner(e){if(!boussoleOn)return;let cap=e.webkitCompassHeading||(e.alpha!==null?360-e.alpha:null);if(cap===null)return;aiguille.style.transform="translate(-50%,-50%) rotate("+(-cap)+"deg)";let d=["Nord","Nord-Est","Est","Sud-Est","Sud","Sud-Ouest","Ouest","Nord-Ouest"];direction.textContent="🧭 "+Math.round(cap)+"° · "+d[Math.round(cap/45)%8]}
-function basculerBoussole(){if(boussoleOn){boussoleOn=false;window.removeEventListener('deviceorientationabsolute',tourner,true);window.removeEventListener('deviceorientation',tourner,true);btnBoussole.textContent="🧭 Boussole : 🔴 Désactivée";btnBoussole.classList.remove('on');boussole.classList.remove('actif');direction.textContent="Boussole désactivée";return}
-function activer(){boussoleOn=true;window.addEventListener('deviceorientationabsolute',tourner,true);window.addEventListener('deviceorientation',tourner,true);btnBoussole.textContent="🧭 Boussole : 🟢 Activée";btnBoussole.classList.add('on');boussole.classList.add('actif');direction.textContent="Tourne ton téléphone 📱"}
-if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")activer()})}else{activer()}}
-function basculer
+function tourner(e){if(!boussoleOn)return;let cap=e.webkitCompassHeading||(e.alpha!==null?360-e.alpha:null);if(cap===nul
