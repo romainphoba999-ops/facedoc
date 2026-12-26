@@ -6,25 +6,36 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-body{font-family:Arial;margin:0;background:#f0f2f5;padding-bottom:80px}
-header{background:#1877f2;color:#fff;padding:16px}
-header b{font-size:28px}
+body{font-family:Arial;margin:0;background:#f0f2f5;padding-bottom:80px;color:#111}
+body.nuit{background:#18191a;color:#eee}
+body.nuit .card,body.nuit nav{background:#242526;color:#eee}
+header{background:#1877f2;color:#fff;padding:16px}header b{font-size:28px}
 .card{background:#fff;margin:14px;padding:16px;border-radius:16px}
 .blue{background:linear-gradient(135deg,#1877f2,#42a5f5);color:#fff}
 input,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px}
-button{background:#1877f2;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:bold;margin:4px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;padding:14px 0;box-shadow:0 -2px 10px #ccc}
-nav span{color:#666;font-weight:bold;cursor:pointer}
-nav span.actif{color:#1877f2}
+button{background:#1877f2;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px}
+.interrupteur{width:100%;text-align:left;background:#e4e6eb;color:#111;font-size:16px}
+.interrupteur.on{background:#42b883;color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;padding:14px 0;box-shadow:0 -2px 10px #ccc;z-index:9}
+nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2}
 .page{display:none}.page.ouverte{display:block}
-.post{border-top:1px solid #eee;padding:12px 0}
-small{color:#666}
-.actions{display:flex;gap:8px}
-.actions button{flex:1;background:#eef3fb;color:#1877f2}
+.post{border-top:1px solid #ddd;padding:12px 0}small{color:#888}
+.actions{display:flex;gap:6px}.actions button{flex:1;background:#eef3fb;color:#1877f2;padding:10px 4px}
 .actions button.aime{background:#1877f2;color:#fff}
-.commentaire{background:#f0f2f5;border-radius:10px;padding:8px 12px;margin:6px 0}
+.commentaire{background:#f0f2f5;color:#111;border-radius:10px;padding:8px 12px;margin:6px 0}
+.emoji{font-size:24px;background:none;padding:4px}
+#boussole{width:180px;height:180px;border:4px solid #1877f2;border-radius:50%;margin:16px auto;position:relative;background:#fff;color:#111;opacity:.35}
+#boussole.actif{opacity:1}
+#aiguille{position:absolute;left:50%;top:50%;font-size:70px;transform:translate(-50%,-50%)}
+.n{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:red;font-weight:bold}
+.s{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-weight:bold}
+.e{position:absolute;right:10px;top:50%;font-weight:bold}.o{position:absolute;left:10px;top:50%;font-weight:bold}
+.goog-te-banner-frame{display:none!important}body{top:0!important}
 </style></head><body>
-<header><b>FACEDOC</b><br>Le monde connecté</header>
+<header><b>FACEDOC</b><br>Le monde connecté
+<div id="google_translate_element" style="margin-top:10px"></div>
+<button onclick="document.body.classList.toggle('nuit')">🌙 Mode nuit</button></header>
+
 <div id="page-accueil" class="page ouverte">
 <div class="card blue"><h2>Bienvenue sur FACEDOC</h2><p>Connecter le monde entier, une publication à la fois.</p></div>
 <div class="card" id="loginBox"><h3>Connexion</h3>
@@ -32,34 +43,50 @@ small{color:#666}
 <input id="pass" type="password" placeholder="Mot de passe">
 <button onclick="login()">Se connecter</button>
 <button onclick="register()">Créer un compte</button><p id="msg"></p></div>
-<div class="card" id="app" style="display:none">
-<h3>Créer une publication</h3>
+<div class="card" id="app" style="display:none"><h3>Créer une publication</h3>
 <textarea id="text" placeholder="Quoi de neuf ?"></textarea>
-<button onclick="publish()">Publier</button></div>
+<div><button class="emoji" onclick="ajouter('😀')">😀</button><button class="emoji" onclick="ajouter('❤️')">❤️</button><button class="emoji" onclick="ajouter('🙏')">🙏</button><button class="emoji" onclick="ajouter('🔥')">🔥</button><button class="emoji" onclick="ajouter('😂')">😂</button><button class="emoji" onclick="ajouter('👍')">👍</button></div>
+<button onclick="publish()">Publier</button>
+<button onclick="publierPosition()">📍 Publier ma position</button></div>
+
+<div class="card"><h3>🧭 Boussole et localisation</h3>
+<button id="btnBoussole" class="interrupteur" onclick="basculerBoussole()">🧭 Boussole : 🔴 Désactivée</button>
+<button id="btnLoc" class="interrupteur" onclick="basculerLoc()">📍 Localisation : 🔴 Désactivée</button>
+<div id="boussole"><span class="n">N</span><span class="s">S</span><span class="e">E</span><span class="o">O</span><div id="aiguille">⬆️</div></div>
+<p id="direction" style="text-align:center;font-weight:bold">Boussole désactivée</p>
+<p id="position">Localisation désactivée</p></div>
+
 <div class="card"><h3>Publications</h3><div id="posts">Chargement...</div></div>
 </div>
 <div id="page-amis" class="page"><div class="card"><h3>👥 Amis</h3><p>Les membres de FACEDOC apparaîtront ici.</p></div></div>
 <div id="page-videos" class="page"><div class="card"><h3>🎬 Vidéos</h3><p>Les vidéos apparaîtront ici.</p></div></div>
 <div id="page-messages" class="page"><div class="card"><h3>💬 Messages</h3><p>Tes conversations apparaîtront ici.</p></div></div>
 <div id="page-profil" class="page"><div class="card"><h3>👤 Profil</h3><b>Romain Phoba</b><br><small>Fondateur · Administrateur principal</small><p id="monEmail"></p><button onclick="auth.signOut()">Déconnexion</button></div></div>
-<nav>
-<span class="actif" onclick="ouvrir('accueil',this)">Accueil</span>
-<span onclick="ouvrir('amis',this)">Amis</span>
-<span onclick="ouvrir('videos',this)">Vidéos</span>
-<span onclick="ouvrir('messages',this)">Messages</span>
-<span onclick="ouvrir('profil',this)">Profil</span>
-</nav>
+<nav><span class="actif" onclick="ouvrir('accueil',this)">Accueil</span><span onclick="ouvrir('amis',this)">Amis</span><span onclick="ouvrir('videos',this)">Vidéos</span><span onclick="ouvrir('messages',this)">Messages</span><span onclick="ouvrir('profil',this)">Profil</span></nav>
+
+<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'fr',includedLanguages:'fr,en,es,pt,de,it,nl,ar,sw,ln,ha,yo,ig,am,zu,xh,ru,zh-CN,ja,ko,hi,tr,pl,sv,fa,ur',layout:google.translate.TranslateElement.InlineLayout.SIMPLE},'google_translate_element')}</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();
-let moi=null;
+const auth=firebase.auth(),db=firebase.firestore();let moi=null;
+let boussoleOn=false,locOn=false,suiviLoc=null,maLat=null,maLon=null;
 function ouvrir(n,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('ouverte'));document.getElementById('page-'+n).classList.add('ouverte');document.querySelectorAll('nav span').forEach(s=>s.classList.remove('actif'));el.classList.add('actif');window.scrollTo(0,0)}
+function ajouter(e){text.value+=e;text.focus()}
 function login(){auth.signInWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
 function register(){auth.createUserWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
 auth.onAuthStateChanged(u=>{moi=u;loginBox.style.display=u?"none":"block";app.style.display=u?"block":"none";monEmail.textContent=u?u.email:"Non connecté";charger()});
 function publish(){if(!text.value.trim())return;db.collection("posts").add({text:text.value,email:auth.currentUser.email,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()});text.value=""}
-function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let ref=db.collection("posts").doc(id);if(likes.includes(moi.email)){ref.update({likes:firebase.firestore.FieldValue.arrayRemove(moi.email)})}else{ref.update({likes:firebase.firestore.FieldValue.arrayUnion(moi.email)})}}
-function commenter(id){if(!moi){alert("Connecte-toi d'abord");return}let champ=document.getElementById("c-"+id);if(!champ.value.trim())return;db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({email:moi.email,text:champ.value})});champ.value=""}
-function charger(){db.collection("posts").orderBy("date","desc").onSnapshot(s=>{posts.innerHTML="";s.forEach(d=>{let p=d.data(),likes=p.likes||[],comments=p.comments||[];let aime=moi&&likes.includes(moi.email);let html='<div class="post"><b>'+p.email+'</b><p>'+p.text+'</p>';html+='<small>👍 '+likes.length+' · 💬 '+comments.length+' commentaire(s)</small>';html+='<div class="actions"><button class="'+(aime?'aime':'')+'" onclick=\'aimer("'+d.id+'",'+JSON.stringify(likes)+')\'>👍 J\'aime</button></div>';comments.forEach(c=>{html+='<div class="commentaire"><b>'+c.email+'</b><br>'+c.text+'</div>'});html+='<input id="c-'+d.id+'" placeholder="Écrire un commentaire..."><button onclick="commenter(\''+d.id+'\')">Commenter</button></div>';posts.innerHTML+=html})})}
+function tourner(e){if(!boussoleOn)return;let cap=e.webkitCompassHeading||(e.alpha!==null?360-e.alpha:null);if(cap===null)return;aiguille.style.transform="translate(-50%,-50%) rotate("+(-cap)+"deg)";let d=["Nord","Nord-Est","Est","Sud-Est","Sud","Sud-Ouest","Ouest","Nord-Ouest"];direction.textContent="🧭 "+Math.round(cap)+"° · "+d[Math.round(cap/45)%8]}
+function basculerBoussole(){if(boussoleOn){boussoleOn=false;window.removeEventListener('deviceorientationabsolute',tourner,true);window.removeEventListener('deviceorientation',tourner,true);btnBoussole.textContent="🧭 Boussole : 🔴 Désactivée";btnBoussole.classList.remove('on');boussole.classList.remove('actif');direction.textContent="Boussole désactivée";return}
+function activer(){boussoleOn=true;window.addEventListener('deviceorientationabsolute',tourner,true);window.addEventListener('deviceorientation',tourner,true);btnBoussole.textContent="🧭 Boussole : 🟢 Activée";btnBoussole.classList.add('on');boussole.classList.add('actif');direction.textContent="Tourne ton téléphone 📱"}
+if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")activer();else alert("Boussole refusée")})}else{activer()}}
+function basculerLoc(){if(locOn){locOn=false;if(suiviLoc!==null)navigator.geolocation.clearWatch(suiviLoc);suiviLoc=null;btnLoc.textContent="📍 Localisation : 🔴 Désactivée";btnLoc.classList.remove('on');position.textContent="Localisation désactivée";return}
+locOn=true;btnLoc.textContent="📍 Localisation : 🟢 Activée";btnLoc.classList.add('on');position.textContent="Recherche de ta position...";
+suiviLoc=navigator.geolocation.watchPosition(p=>{if(!locOn)return;maLat=p.coords.latitude.toFixed(5);maLon=p.coords.longitude.toFixed(5);position.innerHTML="📍 Latitude : "+maLat+"<br>Longitude : "+maLon+'<br><a target="_blank" href="https://www.google.com/maps?q='+maLat+','+maLon+'">Ouvrir sur la carte</a>'},e=>{position.textContent="Autorise la localisation dans ton navigateur."})}
+function publierPosition(){if(!locOn||!maLat){alert("Active d'abord le bouton 📍 Localisation");return}text.value="📍 Je suis ici : https://www.google.com/maps?q="+maLat+","+maLon;publish()}
+function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let r=db.collection("posts").doc(id);if(likes.includes(moi.email)){r.update({likes:firebase.firestore.FieldValue.arrayRemove(moi.email)})}else{r.update({likes:firebase.firestore.FieldValue.arrayUnion(moi.email)})}}
+function commenter(id){if(!moi){alert("Connecte-toi d'abord");return}let c=document.getElementById("c-"+id);if(!c.value.trim())return;db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({email:moi.email,text:c.value})});c.value=""}
+function partager(t){if(navigator.share){navigator.share({title:"FACEDOC",text:t,url:location.href})}else{navigator.clipboard.writeText(location.href);alert("Lien copié !")}}
+function charger(){db.collection("posts").orderBy("date","desc").onSnapshot(s=>{posts.innerHTML="";s.forEach(d=>{let p=d.data(),likes=p.likes||[],comments=p.comments||[];let aime=moi&&likes.includes(moi.email);let h='<div class="post"><b>'+p.email+'</b><p>'+p.text+'</p><small>👍 '+likes.length+' · 💬 '+comments.length+' commentaire(s)</small>';h+='<div class="actions"><button class="'+(aime?'aime':'')+'" onclick=\'aimer("'+d.id+'",'+JSON.stringify(likes)+')\'>👍 J\'aime</button><button onclick="partager(\''+p.text.replace(/'/g,"")+'\')">🔗 Partager</button></div>';comments.forEach(c=>{h+='<div class="commentaire"><b>'+c.email+'</b><br>'+c.text+'</div>'});h+='<input id="c-'+d.id+'" placeholder="Écrire un commentaire..."><button onclick="commenter(\''+d.id+'\')">Commenter</button></div>';posts.innerHTML+=h})})}
 </script></body></html>
