@@ -19,7 +19,7 @@ header{background:#1877f2;color:#fff;padding:16px}header b{font-size:28px}
 .card{background:#fff;margin:14px;padding:16px;border-radius:16px}
 .blue{background:linear-gradient(135deg,#1877f2,#42a5f5);color:#fff}
 input,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px}
-input[type=checkbox]{width:auto}
+input[type=checkbox]{width:auto;transform:scale(1.4);margin-right:8px}
 .deux{display:flex;gap:8px}.deux input{flex:1}
 button{background:#1877f2;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px}
 .interrupteur{width:100%;text-align:left;background:#e4e6eb;color:#111;font-size:16px}
@@ -39,6 +39,7 @@ nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2
 .mediaBtn{display:inline-block;background:#e7f3ff;color:#1877f2;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
 footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}
 footer a{color:#1877f2;font-weight:bold;cursor:pointer}
+#msg{font-weight:bold;color:#d93025}
 #boussole{width:180px;height:180px;border:4px solid #1877f2;border-radius:50%;margin:16px auto;position:relative;background:#fff;color:#111;opacity:.35}
 #boussole.actif{opacity:1}#aiguille{position:absolute;left:50%;top:50%;font-size:70px;transform:translate(-50%,-50%)}
 .n{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:red;font-weight:bold}
@@ -57,8 +58,11 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <div class="deux"><input id="prenom" placeholder="Prénom"><input id="nom" placeholder="Nom"></div>
 <small>Prénom et Nom : seulement pour créer un compte</small>
 <input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Mot de passe">
-<p><label><input type="checkbox" id="accepte"> J'accepte la <a class="hashtag" onclick="ouvrir('regles',document.querySelectorAll('nav span')[0])">Politique de confidentialité</a> et les règles de FACEDOC. Je ne publierai aucune image ni publication malsaine.</label></p>
-<button onclick="login()">Se connecter</button><button onclick="register()">Créer un compte</button><p id="msg"></p></div>
+<p><button type="button" onclick="ouvrirRegles()">🔒 Lire la Politique de confidentialité et les règles</button></p>
+<p><input type="checkbox" id="accepte"> J'accepte les règles de FACEDOC. Je ne publierai aucune image ni publication malsaine.</p>
+<button onclick="login()">Se connecter</button><button onclick="register()">Créer un compte</button>
+<p><a class="hashtag" onclick="motDePasseOublie()">🔑 Mot de passe oublié ?</a></p>
+<p id="msg"></p></div>
 <div class="card" id="app" style="display:none"><h3>Créer une publication</h3>
 <textarea id="text" rows="5" placeholder="Quoi de neuf ? Ajoute #FACEDOC"></textarea>
 <div><button class="emoji" onclick="ajouter('😀')">😀</button><button class="emoji" onclick="ajouter('❤️')">❤️</button><button class="emoji" onclick="ajouter('🙏')">🙏</button><button class="emoji" onclick="ajouter('🔥')">🔥</button><button class="emoji" onclick="ajouter('😂')">😂</button><button class="emoji" onclick="ajouter('👍')">👍</button></div>
@@ -87,12 +91,12 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <h3>🚫 Publications et images interdites</h3>
 <p>Il est strictement interdit de publier :</p>
 <p>• Nudité, images ou vidéos sexuelles ou malsaines<br>
-• Violence, sang, cruauté envers les personnes ou les animaux<br>
-• Insultes, haine, racisme, harcèlement, menaces<br>
-• Arnaques, faux gains d'argent, faux comptes, usurpation d'identité<br>
-• Contenus volés sans autorisation de l'auteur<br>
-• Informations privées d'autrui : numéro, adresse, mot de passe<br>
-• Drogues, armes et activités illégales</p>
+- Violence, sang, cruauté envers les personnes ou les animaux<br>
+- Insultes, haine, racisme, harcèlement, menaces<br>
+- Arnaques, faux gains d'argent, faux comptes, usurpation d'identité<br>
+- Contenus volés sans autorisation de l'auteur<br>
+- Informations privées d'autrui : numéro, adresse, mot de passe<br>
+- Drogues, armes et activités illégales</p>
 <p>🚩 Toute publication signalée peut être supprimée. Le compte qui ne respecte pas ces règles peut être bloqué définitivement par l'administrateur, Romain Phoba.</p>
 <button onclick="ouvrir('accueil',document.querySelectorAll('nav span')[0])">⬅️ Retour à l'Accueil</button>
 </div></div>
@@ -107,9 +111,9 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <button onclick="auth.signOut()">Déconnexion</button></div></div>
 
 <footer>© 2026 <b>Romain Phoba</b> · FACEDOC · Tous droits réservés<br>
-<a onclick="ouvrir('regles',document.querySelectorAll('nav span')[0])">🔒 Politique de confidentialité</a> ·
-<a onclick="ouvrir('regles',document.querySelectorAll('nav span')[0])">©️ Droit d'auteur</a> ·
-<a onclick="ouvrir('regles',document.querySelectorAll('nav span')[0])">🚫 Règles</a></footer>
+<a onclick="ouvrirRegles()">🔒 Politique de confidentialité</a> ·
+<a onclick="ouvrirRegles()">©️ Droit d'auteur</a> ·
+<a onclick="ouvrirRegles()">🚫 Règles</a></footer>
 
 <nav><span class="actif" onclick="ouvrir('accueil',this)">Accueil</span><span onclick="ouvrir('amis',this)">Amis</span><span onclick="ouvrir('videos',this)">Vidéos</span><span onclick="ouvrir('messages',this)">Messages</span><span onclick="ouvrir('profil',this)">Profil</span></nav>
 
@@ -123,14 +127,24 @@ let boussoleOn=false,locOn=false,suiviLoc=null,maLat=null,maLon=null,mediaData="
 const motsInterdits=["porno","pornographie","nudité","sexe gratuit","arnaque argent facile"];
 function texteInterdit(t){let s=(t||"").toLowerCase();return motsInterdits.some(m=>s.includes(m))}
 function ouvrir(n,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('ouverte'));document.getElementById('page-'+n).classList.add('ouverte');document.querySelectorAll('nav span').forEach(s=>s.classList.remove('actif'));if(el)el.classList.add('actif');window.scrollTo(0,0)}
+function ouvrirRegles(){ouvrir('regles',null)}
 function ajouter(e){text.value+=e;text.focus()}
 function nomAffiche(p){if(p.author)return p.author;if(p.email==="romainphoba999@gmail.com")return "Romain Phoba";return "Membre FACEDOC"}
 function initiales(n){return n.split(" ").map(x=>x[0]).join("").substring(0,2).toUpperCase()}
-function login(){auth.signInWithEmailAndPassword(email.value,pass.value).catch(e=>msg.textContent=e.message)}
+function erreurFr(e){if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password")return "❌ Mot de passe incorrect. Vérifie ton mot de passe, ou appuie sur Mot de passe oublié.";
+if(e.code==="auth/user-not-found")return "❌ Aucun compte avec cet e-mail. Appuie sur Créer un compte.";
+if(e.code==="auth/email-already-in-use")return "⚠️ Ce compte existe déjà. Appuie sur Se connecter, pas Créer un compte.";
+if(e.code==="auth/network-request-failed")return "❌ Internet trop lent ou coupé. Réessaie.";
+return "❌ "+e.message}
+function login(){msg.style.color="#1877f2";msg.textContent="⏳ Connexion en cours, attends...";
+auth.signInWithEmailAndPassword(email.value.trim(),pass.value).then(()=>{msg.textContent="✅ Connecté !"}).catch(e=>{msg.style.color="#d93025";msg.textContent=erreurFr(e)})}
+function motDePasseOublie(){if(!email.value.trim()){msg.textContent="⚠️ Écris d'abord ton e-mail";return}
+auth.sendPasswordResetEmail(email.value.trim()).then(()=>{msg.style.color="#42b883";msg.textContent="✅ E-mail envoyé ! Ouvre Gmail pour changer ton mot de passe."}).catch(e=>{msg.textContent=erreurFr(e)})}
 function register(){if(!prenom.value.trim()||!nom.value.trim()){msg.textContent="⚠️ Écris ton Prénom et ton Nom";return}
 if(!accepte.checked){msg.textContent="⚠️ Coche la case : J'accepte les règles de FACEDOC";return}
+msg.style.color="#1877f2";msg.textContent="⏳ Création du compte...";
 let complet=prenom.value.trim()+" "+nom.value.trim();
-auth.createUserWithEmailAndPassword(email.value,pass.value).then(c=>c.user.updateProfile({displayName:complet}).then(()=>db.collection("users").doc(c.user.uid).set({prenom:prenom.value.trim(),nom:nom.value.trim(),name:complet,reglesAcceptees:true}))).catch(e=>msg.textContent=e.message)}
+auth.createUserWithEmailAndPassword(email.value.trim(),pass.value).then(c=>c.user.updateProfile({displayName:complet}).then(()=>db.collection("users").doc(c.user.uid).set({prenom:prenom.value.trim(),nom:nom.value.trim(),name:complet,reglesAcceptees:true}))).catch(e=>{msg.style.color="#d93025";msg.textContent=erreurFr(e)})}
 function sauverNom(){if(!moi){alert("Connecte-toi d'abord");return}if(!monPrenom.value.trim()||!monNomFamille.value.trim()){alert("Écris Prénom et Nom");return}
 let complet=monPrenom.value.trim()+" "+monNomFamille.value.trim();
 moi.updateProfile({displayName:complet});db.collection("users").doc(moi.uid).set({prenom:monPrenom.value.trim(),nom:monNomFamille.value.trim(),name:complet},{merge:true});
@@ -165,11 +179,4 @@ suiviLoc=navigator.geolocation.watchPosition(p=>{if(!locOn)return;maLat=p.coords
 function publierPosition(){if(!locOn||!maLat){alert("Active d'abord 📍 Localisation");return}text.value="📍 Je suis ici : https://www.google.com/maps?q="+maLat+","+maLon;publish()}
 function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let r=db.collection("posts").doc(id);if(likes.includes(moi.email)){r.update({likes:firebase.firestore.FieldValue.arrayRemove(moi.email)})}else{r.update({likes:firebase.firestore.FieldValue.arrayUnion(moi.email)})}}
 function commenter(id){if(!moi){alert("Connecte-toi d'abord");return}let c=document.getElementById("c-"+id);if(!c.value.trim())return;if(texteInterdit(c.value)){alert("🚫 Commentaire interdit");return}db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({author:monNomComplet,email:moi.email,text:c.value})});c.value=""}
-function partager(){if(navigator.share){navigator.share({title:"FACEDOC",text:"Rejoins FACEDOC !",url:location.href})}else{navigator.clipboard.writeText(location.href);alert("Lien copié !")}}
-function charger(){db.collection("posts").orderBy("date","desc").onSnapshot(s=>{toutes=[];s.forEach(d=>{toutes.push({id:d.id,...d.data()})});afficher()})}
-function afficher(){let q=(recherche.value||"").toLowerCase();filtreInfo.innerHTML=q?'Résultats pour <b class="hashtag">'+q+'</b> · <a class="hashtag" onclick="recherche.value=\'\';afficher()">Tout afficher</a>':"";
-posts.innerHTML="";toutes.filter(p=>!q||(p.text||"").toLowerCase().includes(q)).forEach(p=>{let likes=p.likes||[],comments=p.comments||[];let aime=moi&&likes.includes(moi.email);let auteur=nomAffiche(p);
-let h='<div class="post"><span class="avatar">'+initiales(auteur)+'</span><b>'+auteur+'</b><p>'+formater(p.text)+'</p>';
-if(p.media&&p.mediaType==="photo")h+='<img src="'+p.media+'">';if(p.media&&p.mediaType==="video")h+='<video controls src="'+p.media+'"></video>';
-h+='<small>👍 '+likes.length+' · 💬 '+comments.length+' commentaire(s)</small>';
-h+='<div class="actions"><button class="'+(aime?'aime':'')+'" onclick=\'aimer("'+p.id+'",'+JSON.stringify(likes)+')\'>👍 J\'aime</button><button onclick="partager()">🔗 Partager</button><button onclick="partagerFacebook()">
+function partager(){if(navigator.share){navigator.share({title:"FACEDOC",text:"Rejoins FACEDOC !",url:location.href})}else{navigator.clipboard.writeText(location.href);alert("Lie
