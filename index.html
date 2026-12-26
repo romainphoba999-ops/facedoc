@@ -3,24 +3,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FACEDOC - Le monde connecté</title>
 <meta name="description" content="FACEDOC, le réseau social de Romain Phoba. Connecter le monde entier, une publication à la fois.">
-<meta name="robots" content="index,follow">
 <meta property="og:title" content="FACEDOC - Le monde connecté">
 <meta property="og:description" content="Connecter le monde entier, une publication à la fois. Rejoins FACEDOC !">
-<meta property="og:type" content="website">
 <meta property="og:url" content="https://romainphoba999-ops.github.io/facedoc/">
 <script>
-window.moiConnecte=null;window.monNomComplet="";
-function ouvrir(n,el){var p=document.querySelectorAll('.page');for(var i=0;i<p.length;i++){p[i].style.display='none'}document.getElementById('page-'+n).style.display='block';var l=document.querySelectorAll('nav span');for(var j=0;j<l.length;j++){l[j].classList.remove('actif')}if(el)el.classList.add('actif');window.scrollTo(0,0)}
-function ouvrirRegles(){ouvrir('regles',null)}
-function montrerInscription(){document.getElementById('formConnexion').style.display='none';document.getElementById('formInscription').style.display='block'}
-function montrerConnexion(){document.getElementById('formInscription').style.display='none';document.getElementById('formConnexion').style.display='block'}
+window.moi=null;window.nomComplet="";window.mediaData="";window.mediaType="";
+window.boussoleOn=false;window.locOn=false;window.suivi=null;window.lat=null;window.lon=null;window.toutes=[];
+function el(id){return document.getElementById(id)}
+function ouvrir(n,lien){var p=document.querySelectorAll('.page');for(var i=0;i<p.length;i++)p[i].style.display='none';el('page-'+n).style.display='block';var l=document.querySelectorAll('nav span');for(var j=0;j<l.length;j++)l[j].classList.remove('actif');if(lien)lien.classList.add('actif');window.scrollTo(0,0)}
+function montrerInscription(){el('formConnexion').style.display='none';el('formInscription').style.display='block'}
+function montrerConnexion(){el('formInscription').style.display='none';el('formConnexion').style.display='block'}
 function partagerFacebook(){window.location.href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent("https://romainphoba999-ops.github.io/facedoc/")}
-function erreurFr(e){if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password")return "❌ Mot de passe incorrect. Appuie sur Mot de passe oublié.";if(e.code==="auth/user-not-found")return "❌ Aucun compte avec cet e-mail. Appuie sur Créer un compte.";if(e.code==="auth/email-already-in-use")return "⚠️ Ce compte existe déjà. Appuie sur Se connecter.";if(e.code==="auth/network-request-failed")return "❌ Internet trop lent ou coupé. Réessaie.";return "❌ "+e.message}
-function demarrerFirebase(){if(typeof firebase==="undefined")return false;if(!firebase.apps.length){firebase.initializeApp({apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"})}window.auth=firebase.auth();window.db=firebase.firestore();return true}
-function entrer(u){window.moiConnecte=u;window.monNomComplet=u.displayName||(u.email==="romainphoba999@gmail.com"?"Romain Phoba":"Membre FACEDOC");document.getElementById('loginBox').style.display='none';document.getElementById('apresConnexion').style.display='block';document.getElementById('basConnecte').style.display='block';document.getElementById('monNom').textContent=window.monNomComplet;document.getElementById('monAvatar').textContent=window.monNomComplet.split(" ").map(function(x){return x[0]}).join("").substring(0,2).toUpperCase();if(window.chargerTout)window.chargerTout();window.scrollTo(0,0)}
-function login(){var m=document.getElementById('msg');m.style.color="#1877f2";m.textContent="⏳ Connexion en cours, attends...";if(!demarrerFirebase()){m.style.color="#d93025";m.textContent="⏳ Firebase charge encore. Attends 1 minute, puis réessaie.";return}auth.signInWithEmailAndPassword(document.getElementById('email').value.trim(),document.getElementById('pass').value).then(function(c){m.style.color="#42b883";m.textContent="✅ Connecté !";entrer(c.user)}).catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
-function motDePasseOublie(){var m=document.getElementById('msg');if(!document.getElementById('email').value.trim()){m.textContent="⚠️ Écris d'abord ton e-mail";return}if(!demarrerFirebase()){m.textContent="⏳ Attends 1 minute, puis réessaie.";return}auth.sendPasswordResetEmail(document.getElementById('email').value.trim()).then(function(){m.style.color="#42b883";m.textContent="✅ E-mail envoyé ! Ouvre Gmail."}).catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
-function register(){var m=document.getElementById('msg2');var pre=document.getElementById('prenom').value.trim(),nom=document.getElementById('nom').value.trim();if(!pre||!nom){m.textContent="⚠️ Écris ton Prénom et ton Nom";return}if(!document.getElementById('accepte').checked){m.textContent="⚠️ Coche la case : J'accepte les règles";return}if(!demarrerFirebase()){m.textContent="⏳ Attends 1 minute, puis réessaie.";return}m.style.color="#1877f2";m.textContent="⏳ Création du compte...";var complet=pre+" "+nom;auth.createUserWithEmailAndPassword(document.getElementById('email2').value.trim(),document.getElementById('pass2').value).then(function(c){window.moiConnecte=c.user;return c.user.updateProfile({displayName:complet}).then(function(){return db.collection("users").doc(c.user.uid).set({prenom:pre,nom:nom,name:complet,reglesAcceptees:true})})}).then(function(){m.style.color="#42b883";m.textContent="✅ Compte créé !";window.monNomComplet=complet;entrer(window.moiConnecte)}).catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
+function erreurFr(e){if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password")return "❌ Mot de passe incorrect. Appuie sur Mot de passe oublié.";if(e.code==="auth/user-not-found")return "❌ Aucun compte avec cet e-mail.";if(e.code==="auth/email-already-in-use")return "⚠️ Ce compte existe déjà. Appuie sur Se connecter.";if(e.code==="auth/network-request-failed")return "❌ Internet trop lent. Réessaie.";return "❌ "+e.message}
+function demarrer(){if(typeof firebase==="undefined")return false;if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyCA2pej0BqsbFTe2H49DQ5wILybYeiU1yI",authDomain:"facedoc-969c0.firebaseapp.com",projectId:"facedoc-969c0",storageBucket:"facedoc-969c0.firebasestorage.app",messagingSenderId:"1070816424949",appId:"1:1070816424949:web:545d6ab34966f2e368e6bc"});window.auth=firebase.auth();window.db=firebase.firestore();return true}
+function initiales(n){var a=n.split(" "),r="";for(var i=0;i<a.length&&i<2;i++)if(a[i])r+=a[i][0];return r.toUpperCase()}
+function entrer(u){window.moi=u;window.nomComplet=u.displayName||(u.email==="romainphoba999@gmail.com"?"Romain Phoba":"Membre FACEDOC");el('loginBox').style.display='none';el('apresConnexion').style.display='block';el('basConnecte').style.display='block';el('monNom').textContent=window.nomComplet;el('monAvatar').textContent=initiales(window.nomComplet);charger();chargerMembres();window.scrollTo(0,0)}
+function login(){var m=el('msg');m.style.color="#1877f2";m.textContent="⏳ Connexion en cours, attends...";if(!demarrer()){m.style.color="#d93025";m.textContent="⏳ Attends 1 minute, puis réessaie.";return}auth.signInWithEmailAndPassword(el('email').value.trim(),el('pass').value).then(function(c){entrer(c.user)}).catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
+function motDePasseOublie(){var m=el('msg');if(!el('email').value.trim()){m.textContent="⚠️ Écris d'abord ton e-mail";return}if(!demarrer())return;auth.sendPasswordResetEmail(el('email').value.trim()).then(function(){m.style.color="#42b883";m.textContent="✅ E-mail envoyé ! Ouvre Gmail."}).catch(function(e){m.textContent=erreurFr(e)})}
+function register(){var m=el('msg2'),pre=el('prenom').value.trim(),nom=el('nom').value.trim();if(!pre||!nom){m.textContent="⚠️ Écris ton Prénom et ton Nom";return}if(!el('accepte').checked){m.textContent="⚠️ Coche la case : J'accepte les règles";return}if(!demarrer())return;m.style.color="#1877f2";m.textContent="⏳ Création du compte...";var complet=pre+" "+nom;auth.createUserWithEmailAndPassword(el('email2').value.trim(),el('pass2').value).then(function(c){window.moi=c.user;return c.user.updateProfile({displayName:complet}).then(function(){return db.collection("users").doc(c.user.uid).set({prenom:pre,nom:nom,name:complet,reglesAcceptees:true})})}).then(function(){window.nomComplet=complet;entrer(window.moi)}).catch(function(e){m.style.color="#d93025";m.textContent=erreurFr(e)})}
+function ajouter(e){el('text').value+=e}
+function choisirMedia(input,type){var f=input.files[0],mm=el('mediaMsg');if(!f)return;if(type==="video"&&f.size>700000){mm.textContent="⚠️ Vidéo trop lourde, moins de 5 secondes.";return}var r=new FileReader();r.onload=function(){if(type==="photo"){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),ratio=Math.min(1,800/img.width);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);window.mediaData=c.toDataURL('image/jpeg',0.7);window.mediaType="photo";el('apercu').innerHTML='<img src="'+window.mediaData+'">';mm.style.color="#42b883";mm.textContent="📷 Photo prête ! Appuie sur Publier."};img.src=r.result}else{window.mediaData=r.result;window.mediaType="video";el('apercu').innerHTML='<video controls src="'+window.mediaData+'"></video>';mm.style.color="#42b883";mm.textContent="🎬 Vidéo prête ! Appuie sur Publier."}};r.readAsDataURL(f)}
+function publish(){var mm=el('mediaMsg'),t=el('text');mm.style.color="#d93025";if(!window.moi){mm.textContent="⚠️ Connecte-toi d'abord";return}if(!t.value.trim()&&!window.mediaData){mm.textContent="⚠️ Écris quelque chose, puis appuie sur Publier.";return}mm.style.color="#1877f2";mm.textContent="⏳ Publication en cours, attends...";db.collection("posts").add({text:t.value,author:window.nomComplet,email:window.moi.email,media:window.mediaData,mediaType:window.mediaType,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){t.value="";window.mediaData="";window.mediaType="";el('apercu').innerHTML="";mm.style.color="#42b883";mm.textContent="✅ Publié ! Descends pour voir ta publication."}).catch(function(e){mm.style.color="#d93025";mm.textContent="❌ "+e.message})}
+function tourner(e){if(!window.boussoleOn)return;var cap=e.webkitCompassHeading;if(cap===undefined||cap===null){if(e.alpha===null||e.alpha===undefined)return;cap=360-e.alpha}el('aiguille').style.transform="translate(-50%,-50%) rotate("+(-cap)+"deg)";var d=["Nord","Nord-Est","Est","Sud-Est","Sud","Sud-Ouest","Ouest","Nord-Ouest"];el('direction').textContent="🧭 "+Math.round(cap)+"° · "+d[Math.round(cap/45)%8]}
+function basculerBoussole(){var btn=el('btnBoussole');if(window.boussoleOn){window.boussoleOn=false;btn.textContent="🧭 Boussole : 🔴 Désactivée";btn.classList.remove('on');el('boussole').classList.remove('actif');el('direction').textContent="Boussole désactivée";return}window.boussoleOn=true;window.addEventListener('deviceorientationabsolute',tourner,true);window.addEventListener('deviceorientation',tourner,true);btn.textContent="🧭 Boussole : 🟢 Activée";btn.classList.add('on');el('boussole').classList.add('actif');el('direction').textContent="🧭 Activée : tourne ton téléphone lentement 📱"}
+function basculerLoc(){var btn=el('btnLoc');if(window.locOn){window.locOn=false;if(window.suivi!==null)navigator.geolocation.clearWatch(window.suivi);window.suivi=null;btn.textContent="📍 Localisation : 🔴 Désactivée";btn.classList.remove('on');el('position').textContent="Localisation désactivée";return}window.locOn=true;btn.textContent="📍 Localisation : 🟢 Activée";btn.classList.add('on');el('position').textContent="📍 Recherche de ta position, attends...";if(!navigator.geolocation){el('position').textContent="❌ Localisation non disponible sur ce navigateur.";return}window.suivi=navigator.geolocation.watchPosition(function(p){if(!window.locOn)return;window.lat=p.coords.latitude.toFixed(5);window.lon=p.coords.longitude.toFixed(5);el('position').innerHTML="📍 "+window.lat+", "+window.lon+'<br><a target="_blank" href="https://www.google.com/maps?q='+window.lat+','+window.lon+'">Ouvrir sur la carte</a>'},function(e){el('position').textContent="❌ Autorise la localisation, puis réessaie."})}
+function publierPosition(){if(!window.locOn||!window.lat){el('mediaMsg').textContent="⚠️ Active d'abord 📍 Localisation plus bas, attends ta position, puis réessaie.";return}el('text').value="📍 Je suis ici : https://www.google.com/maps?q="+window.lat+","+window.lon;publish()}
+function formater(t){var s=(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");s=s.replace(/(https?:\/\/[^\s]+)/g,'<a class="lien" target="_blank" href="$1">$1</a>');s=s.replace(/#([A-Za-z0-9_]+)/g,'<b class="hashtag">#$1</b>');return s}
+function aimer(id,likes){if(!window.moi)return;var r=db.collection("posts").doc(id);if(likes.indexOf(window.moi.email)>=0)r.update({likes:firebase.firestore.FieldValue.arrayRemove(window.moi.email)});else r.update({likes:firebase.firestore.FieldValue.arrayUnion(window.moi.email)})}
+function commenter(id){if(!window.moi)return;var c=el("c-"+id);if(!c.value.trim())return;db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({author:window.nomComplet,email:window.moi.email,text:c.value})});c.value=""}
+function signaler(id){db.collection("reports").add({postId:id,par:window.nomComplet,date:firebase.firestore.FieldValue.serverTimestamp()});el('mediaMsg').textContent="🚩 Publication signalée à Romain Phoba"}
+function supprimer(id){db.collection("posts").doc(id).delete()}
+function partager(){el('mediaMsg').style.color="#1877f2";el('mediaMsg').textContent="🔗 Copie ce lien : https://romainphoba999-ops.github.io/facedoc/"}
+function charger(){if(!window.db)return;db.collection("posts").orderBy("date","desc").onSnapshot(function(s){window.toutes=[];s.forEach(function(d){var p=d.data();p.id=d.id;window.toutes.push(p)});afficher()},function(e){el('posts').textContent="❌ "+e.message})}
+function chargerMembres(){if(!window.db)return;db.collection("users").onSnapshot(function(s){var m=el('membres');m.innerHTML="";s.forEach(function(d){var u=d.data();m.innerHTML+='<p><span class="avatar">'+initiales(u.name)+'</span><b>'+u.name+'</b></p>'});if(!s.size)m.innerHTML="Aucun membre pour le moment."})}
+function afficher(){var q=(el('recherche').value||"").toLowerCase(),html="";for(var i=0;i<window.toutes.length;i++){var p=window.toutes[i];if(q&&(p.text||"").toLowerCase().indexOf(q)<0)continue;var likes=p.likes||[],comments=p.comments||[],auteur=p.author||"Membre FACEDOC";html+='<div class="post"><span class="avatar">'+initiales(auteur)+'</span><b>'+auteur+'</b><p>'+formater(p.text)+'</p>';if(p.media&&p.mediaType==="photo")html+='<img src="'+p.media+'">';if(p.media&&p.mediaType==="video")html+='<video controls src="'+p.media+'"></video>';html+='<small>👍 '+likes.length+' · 💬 '+comments.length+' commentaire(s)</small><div class="actions"><button onclick=\'aimer("'+p.id+'",'+JSON.stringify(likes)+')\'>👍 J\'aime</button><button onclick="partager()">🔗 Partager</button><button onclick="partagerFacebook()">🔵 Facebook</button><button onclick="signaler(\''+p.id+'\')">🚩 Signaler</button>';if(window.moi&&(p.email===window.moi.email||window.moi.email==="romainphoba999@gmail.com"))html+='<button onclick="supprimer(\''+p.id+'\')">🗑️ Supprimer</button>';html+='</div>';for(var j=0;j<comments.length;j++)html+='<div class="commentaire"><b>'+(comments[j].author||"Membre")+'</b><br>'+formater(comments[j].text)+'</div>';html+='<input id="c-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="commenter(\''+p.id+'\')">Commenter</button></div>'}el('posts').innerHTML=html||"Aucune publication pour le moment."}
+function sauverNom(){var pm=el('profilMsg');if(!window.moi){pm.textContent="⚠️ Connecte-toi d'abord";return}var pre=el('monPrenom').value.trim(),fam=el('monNomFamille').value.trim();if(!pre||!fam){pm.textContent="⚠️ Écris Prénom et Nom";return}var complet=pre+" "+fam;window.moi.updateProfile({displayName:complet});db.collection("users").doc(window.moi.uid).set({prenom:pre,nom:fam,name:complet},{merge:true}).then(function(){pm.style.color="#42b883";pm.textContent="✅ Nom enregistré : "+complet});window.nomComplet=complet;el('monNom').textContent=complet;el('monAvatar').textContent=initiales(complet)}
+function deconnexion(){if(window.auth)auth.signOut();window.moi=null;location.reload()}
+window.onload=function(){if(demarrer()){auth.onAuthStateChanged(function(u){if(u){entrer(u);db.collection("users").doc(u.uid).get().then(function(d){if(d.exists&&d.data().name){window.nomComplet=d.data().name;el('monPrenom').value=d.data().prenom||"";el('monNomFamille').value=d.data().nom||"";el('monNom').textContent=window.nomComplet;el('monAvatar').textContent=initiales(window.nomComplet)}})}})}}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -29,24 +48,20 @@ function register(){var m=document.getElementById('msg2');var pre=document.getEl
 body{font-family:Arial;margin:0;background:#f0f2f5;padding-bottom:80px;color:#111}
 body.nuit{background:#18191a;color:#eee}body.nuit .card,body.nuit nav{background:#242526;color:#eee}
 header{background:#1877f2;color:#fff;padding:16px}header b{font-size:28px}
-.card{background:#fff;margin:14px;padding:16px;border-radius:16px}
-.blue{background:linear-gradient(135deg,#1877f2,#42a5f5);color:#fff}
+.card{background:#fff;margin:14px;padding:16px;border-radius:16px}.blue{background:linear-gradient(135deg,#1877f2,#42a5f5);color:#fff}
 input,textarea{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px}
-input[type=checkbox]{width:auto;transform:scale(1.4);margin-right:8px}
-.deux{display:flex;gap:8px}.deux input{flex:1}
+input[type=checkbox]{width:auto;transform:scale(1.4);margin-right:8px}.deux{display:flex;gap:8px}.deux input{flex:1}
 button{background:#1877f2;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px}
 .vert{background:#42b883}.plein{width:100%;margin:6px 0;font-size:16px}
-.interrupteur{width:100%;text-align:left;background:#e4e6eb;color:#111;font-size:16px}
-.interrupteur.on{background:#42b883;color:#fff}
+.interrupteur{width:100%;text-align:left;background:#e4e6eb;color:#111;font-size:16px}.interrupteur.on{background:#42b883;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;padding:14px 0;box-shadow:0 -2px 10px #ccc;z-index:9}
 nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2}
 .page{display:none}#page-accueil{display:block}
 .post{border-top:1px solid #ddd;padding:12px 0;white-space:pre-wrap;word-break:break-word}small{color:#888}
 .avatar{display:inline-flex;width:42px;height:42px;border-radius:50%;background:#1877f2;color:#fff;align-items:center;justify-content:center;font-weight:bold;margin-right:8px;vertical-align:middle}
 .post img,.post video,#apercu img,#apercu video{width:100%;border-radius:12px;margin:8px 0}
-.hashtag{color:#1877f2;font-weight:bold;cursor:pointer}.lien{color:#1877f2;word-break:break-all}
+.hashtag{color:#1877f2}.lien{color:#1877f2;word-break:break-all}
 .actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{flex:1;background:#eef3fb;color:#1877f2;padding:10px 4px;min-width:90px}
-.actions button.aime{background:#1877f2;color:#fff}
 .commentaire{background:#f0f2f5;color:#111;border-radius:10px;padding:8px 12px;margin:6px 0}
 .emoji{font-size:24px;background:none;padding:4px}
 .mediaBtn{display:inline-block;background:#e7f3ff;color:#1877f2;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px;cursor:pointer}
@@ -57,10 +72,8 @@ footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}footer a{co
 .n{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:red;font-weight:bold}
 .s{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-weight:bold}
 .e{position:absolute;right:10px;top:50%;font-weight:bold}.o{position:absolute;left:10px;top:50%;font-weight:bold}
-.goog-te-banner-frame{display:none!important}body{top:0!important}
 </style></head><body>
-<header><b>FACEDOC</b><br>Le monde connecté
-<div id="google_translate_element" style="margin-top:10px"></div>
+<header><b>FACEDOC</b><br>Le monde connecté<br>
 <button onclick="document.body.classList.toggle('nuit')">🌙 Mode nuit</button>
 <button onclick="partagerFacebook()">🔵 Partager FACEDOC sur Facebook</button></header>
 
@@ -70,18 +83,17 @@ footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}footer a{co
 <div id="formConnexion"><h3>Connexion</h3>
 <input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Mot de passe">
 <button class="plein" onclick="login()">Se connecter</button><p id="msg"></p>
-<p><a class="hashtag" onclick="motDePasseOublie()">🔑 Mot de passe oublié ?</a></p>
-<hr><p>Tu n'as pas encore de compte ?</p>
+<p><a class="hashtag" onclick="motDePasseOublie()">🔑 Mot de passe oublié ?</a></p><hr>
+<p>Tu n'as pas encore de compte ?</p>
 <button class="plein vert" onclick="montrerInscription()">Créer un compte</button></div>
 <div id="formInscription" style="display:none"><h3>Créer un compte</h3>
 <div class="deux"><input id="prenom" placeholder="Prénom"><input id="nom" placeholder="Nom"></div>
 <input id="email2" type="email" placeholder="E-mail"><input id="pass2" type="password" placeholder="Mot de passe">
-<p><button type="button" class="plein" onclick="document.getElementById('page-accueil').style.display='none';document.getElementById('page-regles').style.display='block';window.scrollTo(0,0)">🔒 Lire la Politique de confidentialité et les règles</button></p>
+<p><button type="button" class="plein" onclick="el('page-accueil').style.display='none';el('page-regles').style.display='block';window.scrollTo(0,0)">🔒 Lire la Politique de confidentialité et les règles</button></p>
 <p><input type="checkbox" id="accepte"> J'accepte les règles de FACEDOC. Je ne publierai aucune image ni publication malsaine.</p>
-<button class="plein vert" onclick="register()">Créer mon compte</button><p id="msg2"></p>
-<hr><p>Tu as déjà un compte ?</p>
-<button class="plein" onclick="montrerConnexion()">Se connecter</button></div>
-</div>
+<button class="plein vert" onclick="register()">Créer mon compte</button><p id="msg2"></p><hr>
+<p>Tu as déjà un compte ?</p>
+<button class="plein" onclick="montrerConnexion()">Se connecter</button></div></div>
 
 <div id="apresConnexion" style="display:none">
 <div class="card"><h3>Créer une publication</h3>
@@ -101,82 +113,11 @@ footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}footer a{co
 
 <div class="card"><h3>Publications</h3>
 <input id="recherche" placeholder="🔍 Rechercher #hashtag ou mot..." oninput="afficher()">
-<p id="filtreInfo"></p><div id="posts">Chargement...</div></div>
+<div id="posts">Chargement...</div></div>
 </div></div>
 
 <div id="page-regles" class="page"><div class="card">
 <h3>🔒 Politique de confidentialité</h3>
-<p>FACEDOC collecte seulement ton prénom, ton nom, ton e-mail et tes publications, pour faire fonctionner ton compte. Ton e-mail n'est jamais affiché publiquement. Ta localisation n'est utilisée que si tu actives le bouton 📍, et elle n'est publiée que si tu appuies sur « Publier ma position ». Nous ne vendons pas tes informations.</p>
+<p>FACEDOC collecte seulement ton prénom, ton nom, ton e-mail et tes publications. Ton e-mail n'est jamais affiché publiquement. Ta localisation n'est utilisée que si tu actives 📍, et publiée seulement si tu appuies sur « Publier ma position ». Nous ne vendons pas tes informations.</p>
 <h3>©️ Droit d'auteur</h3>
-<p>© 2026 Romain Phoba. FACEDOC, son nom, son logo et ses textes sont protégés. Toute copie sans autorisation écrite de Romain Phoba est interdite. Chaque membre reste propriétaire de ses photos et vidéos, mais il donne à FACEDOC le droit de les afficher sur le site. Il est interdit de publier la photo, la vidéo, la musique ou le texte d'une autre personne sans son autorisation.</p>
-<h3>🚫 Publications et images interdites</h3>
-<p>• Nudité, images ou vidéos sexuelles ou malsaines<br>
-- Violence, sang, cruauté envers les personnes ou les animaux<br>
-- Insultes, haine, racisme, harcèlement, menaces<br>
-- Arnaques, faux gains d'argent, faux comptes, usurpation d'identité<br>
-- Contenus volés sans autorisation de l'auteur<br>
-- Informations privées d'autrui : numéro, adresse, mot de passe<br>
-- Drogues, armes et activités illégales</p>
-<p>🚩 Toute publication signalée peut être supprimée. Le compte qui ne respecte pas ces règles peut être bloqué définitivement par l'administrateur, Romain Phoba.</p>
-<button onclick="document.getElementById('page-regles').style.display='none';document.getElementById('page-accueil').style.display='block';window.scrollTo(0,0)">⬅️ Retour</button>
-</div></div>
-
-<div id="page-amis" class="page"><div class="card"><h3>👥 Amis</h3><div id="membres">Chargement...</div></div></div>
-<div id="page-videos" class="page"><div class="card"><h3>🎬 Vidéos</h3><p>Publie une vidéo depuis l'Accueil.</p></div></div>
-<div id="page-messages" class="page"><div class="card"><h3>💬 Messages</h3><p>Tes conversations apparaîtront ici.</p></div></div>
-<div id="page-profil" class="page"><div class="card"><h3>👤 Profil</h3>
-<p><span class="avatar" id="monAvatar">?</span><b id="monNom">Non connecté</b></p>
-<div class="deux"><input id="monPrenom" placeholder="Prénom"><input id="monNomFamille" placeholder="Nom"></div>
-<button onclick="sauverNom()">💾 Enregistrer mon nom</button><p id="profilMsg"></p>
-<button onclick="deconnexion()">Déconnexion</button></div></div>
-
-<div id="basConnecte" style="display:none">
-<footer>© 2026 <b>Romain Phoba</b> · FACEDOC · Tous droits réservés<br>
-<a onclick="ouvrirRegles()">🔒 Politique de confidentialité</a> · <a onclick="ouvrirRegles()">©️ Droit d'auteur</a> · <a onclick="ouvrirRegles()">🚫 Règles</a></footer>
-<nav><span class="actif" onclick="ouvrir('accueil',this)">Accueil</span><span onclick="ouvrir('amis',this)">Amis</span><span onclick="ouvrir('videos',this)">Vidéos</span><span onclick="ouvrir('messages',this)">Messages</span><span onclick="ouvrir('profil',this)">Profil</span></nav>
-</div>
-
-<script>
-var toutes=[],boussoleOn=false,locOn=false,suiviLoc=null,maLat=null,maLon=null,mediaData="",mediaType="";
-var motsInterdits=["porno","pornographie","sexe gratuit","arnaque argent facile"];
-function el(id){return document.getElementById(id)}
-function utilisateur(){return window.moiConnecte}
-function texteInterdit(t){var s=(t||"").toLowerCase();for(var i=0;i<motsInterdits.length;i++){if(s.indexOf(motsInterdits[i])>=0)return true}return false}
-function ajouter(e){el('text').value+=e;el('text').focus()}
-function nomAffiche(p){if(p.author)return p.author;if(p.email==="romainphoba999@gmail.com")return "Romain Phoba";return "Membre FACEDOC"}
-function initiales(n){var a=n.split(" "),r="";for(var i=0;i<a.length&&i<2;i++){if(a[i])r+=a[i][0]}return r.toUpperCase()}
-function deconnexion(){if(window.auth)auth.signOut();window.moiConnecte=null;location.reload()}
-function sauverNom(){var u=utilisateur(),pm=el('profilMsg');if(!u){pm.textContent="⚠️ Connecte-toi d'abord";return}
-var pre=el('monPrenom').value.trim(),fam=el('monNomFamille').value.trim();
-if(!pre||!fam){pm.textContent="⚠️ Écris Prénom et Nom";return}
-var complet=pre+" "+fam;u.updateProfile({displayName:complet});
-db.collection("users").doc(u.uid).set({prenom:pre,nom:fam,name:complet},{merge:true}).then(function(){pm.style.color="#42b883";pm.textContent="✅ Nom enregistré : "+complet}).catch(function(e){pm.textContent="❌ "+e.message});
-window.monNomComplet=complet;el('monNom').textContent=complet;el('monAvatar').textContent=initiales(complet)}
-function chargerMembres(){if(!window.db)return;db.collection("users").onSnapshot(function(s){var m=el('membres');m.innerHTML="";s.forEach(function(d){var u=d.data();m.innerHTML+='<p><span class="avatar">'+initiales(u.name)+'</span><b>'+u.name+'</b></p>'});if(!s.size)m.innerHTML="Aucun membre pour le moment."})}
-function formater(t){var s=(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-s=s.replace(/(https?:\/\/[^\s]+)/g,'<a class="lien" target="_blank" href="$1">$1</a>');
-s=s.replace(/#([A-Za-z0-9_]+)/g,'<a class="hashtag" onclick="filtrerHashtag(\'$1\')">#$1</a>');
-s=s.replace(/@([A-Za-z0-9_.]+)/g,'<a class="hashtag">@$1</a>');return s}
-function filtrerHashtag(h){el('recherche').value="#"+h;afficher()}
-function choisirMedia(input,type){var f=input.files[0],mm=el('mediaMsg');if(!f)return;
-if(type==="video"&&f.size>700000){mm.textContent="⚠️ Vidéo trop lourde, moins de 5 secondes.";return}
-var r=new FileReader();r.onload=function(){
-if(type==="photo"){var img=new Image();img.onload=function(){var c=document.createElement('canvas');var ratio=Math.min(1,800/img.width);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);mediaData=c.toDataURL('image/jpeg',0.7);mediaType="photo";el('apercu').innerHTML='<img src="'+mediaData+'">';mm.style.color="#42b883";mm.textContent="📷 Photo prête ! Appuie sur Publier."};img.src=r.result}
-else{mediaData=r.result;mediaType="video";el('apercu').innerHTML='<video controls src="'+mediaData+'"></video>';mm.style.color="#42b883";mm.textContent="🎬 Vidéo prête ! Appuie sur Publier."}};
-r.readAsDataURL(f)}
-function publish(){var u=utilisateur(),mm=el('mediaMsg'),t=el('text');
-if(!u){mm.textContent="⚠️ Connecte-toi d'abord";return}
-if(!window.db){mm.textContent="⏳ Attends 1 minute, puis réessaie.";return}
-if(texteInterdit(t.value)){mm.textContent="🚫 Publication interdite par les règles de FACEDOC";return}
-if(!t.value.trim()&&!mediaData){mm.textContent="⚠️ Écris quelque chose, ou choisis une photo, puis appuie sur Publier.";return}
-mm.style.color="#1877f2";mm.textContent="⏳ Publication en cours, attends...";
-db.collection("posts").add({text:t.value,author:window.monNomComplet||"Membre FACEDOC",email:u.email,media:mediaData,mediaType:mediaType,likes:[],comments:[],date:firebase.firestore.FieldValue.serverTimestamp()})
-.then(function(){t.value="";mediaData="";mediaType="";el('apercu').innerHTML="";mm.style.color="#42b883";mm.textContent="✅ Publié ! Descends pour voir ta publication."})
-.catch(function(e){mm.style.color="#d93025";mm.textContent="❌ "+e.message})}
-function signaler(id){if(!utilisateur())return;db.collection("reports").add({postId:id,par:window.monNomComplet,date:firebase.firestore.FieldValue.serverTimestamp()});el('mediaMsg').textContent="🚩 Publication signalée à Romain Phoba"}
-function supprimer(id){db.collection("posts").doc(id).delete()}
-function tourner(e){if(!boussoleOn)return;var cap=e.webkitCompassHeading;if(cap===undefined||cap===null){if(e.alpha===null||e.alpha===undefined)return;cap=360-e.alpha}
-el('aiguille').style.transform="translate(-50%,-50%) rotate("+(-cap)+"deg)";
-var d=["Nord","Nord-Est","Est","Sud-Est","Sud","Sud-Ouest","Ouest","Nord-Ouest"];
-el('direction').textContent="🧭 "+Math.round(cap)+"° · "+d[Math.round(cap/45)%8]}
-function b
+<p>© 2026 Romain Phoba. FACEDOC, son nom, son logo et ses textes sont protégés. Toute cop
