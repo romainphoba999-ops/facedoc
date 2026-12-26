@@ -45,7 +45,7 @@ window.onload=function(){if(demarrer()){auth.onAuthStateChanged(function(u){if(u
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-body{font-family:Arial;margin:0;background:#f0f2f5;padding-bottom:80px;color:#111}
+body{font-family:Arial;margin:0;background:#f0f2f5;padding-bottom:90px;color:#111}
 body.nuit{background:#18191a;color:#eee}body.nuit .card,body.nuit nav{background:#242526;color:#eee}
 header{background:#1877f2;color:#fff;padding:16px}header b{font-size:28px}
 .card{background:#fff;margin:14px;padding:16px;border-radius:16px}.blue{background:linear-gradient(135deg,#1877f2,#42a5f5);color:#fff}
@@ -54,7 +54,7 @@ input[type=checkbox]{width:auto;transform:scale(1.4);margin-right:8px}.deux{disp
 button{background:#1877f2;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:bold;margin:4px}
 .vert{background:#42b883}.plein{width:100%;margin:6px 0;font-size:16px}
 .interrupteur{width:100%;text-align:left;background:#e4e6eb;color:#111;font-size:16px}.interrupteur.on{background:#42b883;color:#fff}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;padding:14px 0;box-shadow:0 -2px 10px #ccc;z-index:9}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;padding:16px 0;box-shadow:0 -2px 10px #ccc;z-index:99}
 nav span{color:#888;font-weight:bold;cursor:pointer}nav span.actif{color:#1877f2}
 .page{display:none}#page-accueil{display:block}
 .post{border-top:1px solid #ddd;padding:12px 0;white-space:pre-wrap;word-break:break-word}small{color:#888}
@@ -76,6 +76,10 @@ footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}footer a{co
 <header><b>FACEDOC</b><br>Le monde connecté<br>
 <button onclick="document.body.classList.toggle('nuit')">🌙 Mode nuit</button>
 <button onclick="partagerFacebook()">🔵 Partager FACEDOC sur Facebook</button></header>
+
+<div id="basConnecte" style="display:none">
+<nav><span class="actif" onclick="ouvrir('accueil',this)">🏠 Accueil</span><span onclick="ouvrir('amis',this)">👥 Amis</span><span onclick="ouvrir('videos',this)">🎬 Vidéos</span><span onclick="ouvrir('messages',this)">💬 Messages</span><span onclick="ouvrir('profil',this)">👤 Profil</span></nav>
+</div>
 
 <div id="page-accueil" class="page">
 <div class="card blue"><h2>Bienvenue sur FACEDOC</h2><p>Connecter le monde entier, une publication à la fois.</p></div>
@@ -109,9 +113,4 @@ footer{text-align:center;padding:20px 14px;color:#666;font-size:14px}footer a{co
 <button id="btnBoussole" class="interrupteur" onclick="basculerBoussole()">🧭 Boussole : 🔴 Désactivée</button>
 <button id="btnLoc" class="interrupteur" onclick="basculerLoc()">📍 Localisation : 🔴 Désactivée</button>
 <div id="boussole"><span class="n">N</span><span class="s">S</span><span class="e">E</span><span class="o">O</span><div id="aiguille">⬆️</div></div>
-<p id="direction" style="text-align:center;font-weight:bold">Boussole désactivée</p><p id="position">Localisation désactivée</p></div>
-
-<div class="card"><h3>Publications</h3>
-<input id="recherche" placeholder="🔍 Rechercher #hashtag ou mot..." oninput="afficher()">
-<button class="plein" onclick="charger()">🔄 Actualiser les publications</button>
-<div id="posts">
+<p id="directi
