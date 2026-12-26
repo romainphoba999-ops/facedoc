@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://romainphoba999-ops.github.io/facedoc/">
 <meta property="og:site_name" content="FACEDOC">
 <script>
-function ouvrir(n,el){var pages=document.querySelectorAll('.page');for(var i=0;i<pages.length;i++){pages[i].classList.remove('ouverte')}document.getElementById('page-'+n).classList.add('ouverte');var liens=document.querySelectorAll('nav span');for(var j=0;j<liens.length;j++){liens[j].classList.remove('actif')}if(el){el.classList.add('actif')}window.scrollTo(0,0)}
+function ouvrir(n,el){var pages=document.querySelectorAll('.page');for(var i=0;i<pages.length;i++){pages[i].classList.remove('ouverte');pages[i].style.display='none'}var p=document.getElementById('page-'+n);p.classList.add('ouverte');p.style.display='block';var liens=document.querySelectorAll('nav span');for(var j=0;j<liens.length;j++){liens[j].classList.remove('actif')}if(el){el.classList.add('actif')}window.scrollTo(0,0)}
 function ouvrirRegles(){ouvrir('regles',null)}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -62,12 +62,14 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <div class="deux"><input id="prenom" placeholder="Prénom"><input id="nom" placeholder="Nom"></div>
 <small>Prénom et Nom : seulement pour créer un compte</small>
 <input id="email" type="email" placeholder="E-mail"><input id="pass" type="password" placeholder="Mot de passe">
-<p><button type="button" onclick="ouvrirRegles()">🔒 Lire la Politique de confidentialité et les règles</button></p>
+<p><button type="button" onclick="document.getElementById('page-accueil').style.display='none';document.getElementById('page-regles').style.display='block';window.scrollTo(0,0)">🔒 Lire la Politique de confidentialité et les règles</button></p>
 <p><input type="checkbox" id="accepte"> J'accepte les règles de FACEDOC. Je ne publierai aucune image ni publication malsaine.</p>
 <button onclick="login()">Se connecter</button><button onclick="register()">Créer un compte</button>
 <p><a class="hashtag" onclick="motDePasseOublie()">🔑 Mot de passe oublié ?</a></p>
 <p id="msg"></p></div>
-<div class="card" id="app" style="display:none"><h3>Créer une publication</h3>
+
+<div id="apresConnexion" style="display:none">
+<div class="card" id="app"><h3>Créer une publication</h3>
 <textarea id="text" rows="5" placeholder="Quoi de neuf ? Ajoute #FACEDOC"></textarea>
 <div><button class="emoji" onclick="ajouter('😀')">😀</button><button class="emoji" onclick="ajouter('❤️')">❤️</button><button class="emoji" onclick="ajouter('🙏')">🙏</button><button class="emoji" onclick="ajouter('🔥')">🔥</button><button class="emoji" onclick="ajouter('😂')">😂</button><button class="emoji" onclick="ajouter('👍')">👍</button></div>
 <label class="mediaBtn">📷 Photo<input type="file" accept="image/*" hidden onchange="choisirMedia(this,'photo')"></label>
@@ -86,6 +88,7 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <input id="recherche" placeholder="🔍 Rechercher #hashtag ou mot..." oninput="afficher()">
 <p id="filtreInfo"></p><div id="posts">Chargement...</div></div>
 </div>
+</div>
 
 <div id="page-regles" class="page"><div class="card">
 <h3>🔒 Politique de confidentialité</h3>
@@ -102,7 +105,7 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 - Informations privées d'autrui : numéro, adresse, mot de passe<br>
 - Drogues, armes et activités illégales</p>
 <p>🚩 Toute publication signalée peut être supprimée. Le compte qui ne respecte pas ces règles peut être bloqué définitivement par l'administrateur, Romain Phoba.</p>
-<button onclick="ouvrir('accueil',document.querySelectorAll('nav span')[0])">⬅️ Retour à l'Accueil</button>
+<button onclick="document.getElementById('page-regles').style.display='none';document.getElementById('page-accueil').style.display='block';window.scrollTo(0,0)">⬅️ Retour à la Connexion</button>
 </div></div>
 
 <div id="page-amis" class="page"><div class="card"><h3>👥 Amis</h3><div id="membres">Chargement...</div></div></div>
@@ -114,12 +117,13 @@ footer a{color:#1877f2;font-weight:bold;cursor:pointer}
 <button onclick="sauverNom()">💾 Enregistrer mon nom</button><br>
 <button onclick="deconnexion()">Déconnexion</button></div></div>
 
+<div id="basConnecte" style="display:none">
 <footer>© 2026 <b>Romain Phoba</b> · FACEDOC · Tous droits réservés<br>
 <a onclick="ouvrirRegles()">🔒 Politique de confidentialité</a> ·
 <a onclick="ouvrirRegles()">©️ Droit d'auteur</a> ·
 <a onclick="ouvrirRegles()">🚫 Règles</a></footer>
-
 <nav><span class="actif" onclick="ouvrir('accueil',this)">Accueil</span><span onclick="ouvrir('amis',this)">Amis</span><span onclick="ouvrir('videos',this)">Vidéos</span><span onclick="ouvrir('messages',this)">Messages</span><span onclick="ouvrir('profil',this)">Profil</span></nav>
+</div>
 
 <script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'fr',includedLanguages:'fr,en,es,pt,de,it,nl,ar,sw,ln,ha,yo,ig,am,zu,xh,ru,zh-CN,ja,ko,hi,tr,pl,sv,fa,ur',layout:google.translate.TranslateElement.InlineLayout.SIMPLE},'google_translate_element')}</script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
@@ -177,5 +181,4 @@ function aimer(id,likes){if(!moi){alert("Connecte-toi d'abord");return}let r=db.
 function commenter(id){if(!moi){alert("Connecte-toi d'abord");return}let c=document.getElementById("c-"+id);if(!c.value.trim())return;if(texteInterdit(c.value)){alert("🚫 Commentaire interdit");return}db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({author:monNomComplet,email:moi.email,text:c.value})});c.value=""}
 function partager(){if(navigator.share){navigator.share({title:"FACEDOC",text:"Rejoins FACEDOC !",url:location.href})}else{navigator.clipboard.writeText(location.href);alert("Lien copié !")}}
 function charger(){if(!db)return;db.collection("posts").orderBy("date","desc").onSnapshot(s=>{toutes=[];s.forEach(d=>{toutes.push({id:d.id,...d.data()})});afficher()})}
-function afficher(){let q=(recherche.value||"").toLowerCase();filtreInfo.innerHTML=q?'Résultats pour <b class="hashtag">'+q+'</b> · <a class="hashtag" onclick="recherche.value=\'\';afficher()">Tout afficher</a>':"";
-posts.innerHTML="";toutes.filter(p=>!q||(p.text||"").toLowerCase().includes(q)).forEach(p=>{let likes=p.likes||[],comments=p.comments||[];let aime=moi&&likes.i
+function affic
